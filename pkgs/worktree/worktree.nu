@@ -74,9 +74,22 @@ def hide-flake-dir [git_dir: path, target: path] {
 
 def main [branch: string, --repo(-r): path, --base(-b): string = "HEAD"] {
 
+  let dir = $repo | default $env.PWD | path expand
+
   # main checkout, even when called from inside another worktree
-  let git_dir = git-common-dir ($repo | default $env.PWD | path expand)
+  let git_dir = git-common-dir $dir
   let main_dir = $git_dir | path dirname
+
+  # resolve base where we are, since the worktree is added from the main checkout
+  # HEAD in a worktree on docs/foo -> refs/heads/docs/foo
+  # origin/main -> refs/remotes/origin/main (keeps upstream tracking)
+  # HEAD~2, detached HEAD -> commit hash
+  let symbolic = git -C $dir rev-parse --symbolic-full-name $base | str trim
+  let base = if ($symbolic | str starts-with "refs/") {
+    $symbolic
+  } else {
+    git -C $dir rev-parse --verify $"($base)^{commit}" | str trim
+  }
   let repo_name = $main_dir | path basename
 
   # ~/nixcfg + feat/new-feature -> ~/new-feature-nixcfg
