@@ -1,5 +1,15 @@
 {pkgs}: let
   inherit (pkgs) lib;
+
+  # the launcher replaces PATH with runtimePrograms and points LD_LIBRARY_PATH at the game libs,
+  # so the handler xdg-open picks (nautilus, a browser) isn't found or loads the wrong libs.
+  # this hands the session environment back before opening anything
+  xdg-open = pkgs.writeShellScriptBin "xdg-open" ''
+    unset LD_LIBRARY_PATH DRI_PRIME __GLX_VENDOR_LIBRARY_NAME __GL_THREADED_OPTIMIZATIONS \
+      __NV_PRIME_RENDER_OFFLOAD __NV_PRIME_RENDER_OFFLOAD_PROVIDER __VK_LAYER_NV_optimus
+    export PATH="/etc/profiles/per-user/$USER/bin:$HOME/.nix-profile/bin:/run/wrappers/bin:/run/current-system/sw/bin:$PATH"
+    exec ${pkgs.xdg-utils}/bin/xdg-open "$@"
+  '';
 in
   {
     name,
@@ -90,6 +100,8 @@ in
         };
 
         mods = lib.attrValues (mods // clientMods);
+
+        runtimePrograms = [xdg-open pkgs.pciutils];
 
         files = lib.optionalAttrs (shaderPack != null) {
           "shaderpacks/${shaderPack.name}".source = shaderPack;

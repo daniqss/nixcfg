@@ -5,7 +5,10 @@
 }: {
   config = {
     common = {
-      boot.secureBoot.enable = true;
+      boot = {
+        secureBoot.enable = true;
+        windows.enable = true;
+      };
 
       tailscale = {
         enable = true;

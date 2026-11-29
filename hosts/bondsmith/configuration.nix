@@ -17,6 +17,7 @@
       syncthing.enable = false;
       binfmt.enable = false;
       gpg.enable = false;
+      dns.server.enable = true;
     };
     server = {
       enable = true;
@@ -26,8 +27,6 @@
       # tailscale ip, the other machines resolve <service>.bondsmith.tailb76493.ts.net to it
       caddy.address = "100.77.11.37";
       minecraft.enable = true;
-
-      dns.enable = true;
     };
     desktop.enable = false;
 

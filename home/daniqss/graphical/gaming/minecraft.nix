@@ -86,7 +86,7 @@ in {
             {
               fullscreen = false;
               guiScale = 2;
-              narrator = null;
+              narrator = 0;
 
               # pov of 100 degrees, calculated to fov with `degrees = 40 * value + 70`
               fov = 0.75;
@@ -94,7 +94,6 @@ in {
 
               # values are written verbatim and minecraft wants this one quoted
               graphicsPreset = ''"fancy"'';
-              enableVsync = true;
 
               advancedItemTooltips = true;
 

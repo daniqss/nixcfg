@@ -17,6 +17,8 @@ in {
 
     # needs sbctl keys in /var/lib/sbctl already enrolled in the firmware
     secureBoot.enable = lib.mkEnableOption "secure boot, signing limine with sbctl";
+
+    windows.enable = lib.mkEnableOption "a limine entry chainloading windows from the same ESP";
   };
 
   config = lib.mkIf cfg.enable {
@@ -30,14 +32,20 @@ in {
         inherit (cfg.secureBoot) enable;
       };
 
-      # catppuccin mocha rosewater
+      extraEntries = lib.mkIf cfg.windows.enable ''
+        /Windows
+          protocol: efi
+          path: boot():/EFI/Microsoft/Boot/bootmgfw.efi
+      '';
+
+      # catppuccin mocha lavender
       style = {
         wallpapers = [];
 
         interface = {
-          brandingColor = "f5e0dc";
-          helpColor = "f5e0dc";
-          helpColorBright = "f5e0dc";
+          brandingColor = "b4befe";
+          helpColor = "b4befe";
+          helpColorBright = "b4befe";
         };
 
         graphicalTerminal = {

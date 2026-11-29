@@ -9,5 +9,6 @@
     ./sudo.nix
     ./shell.nix
     ./boot.nix
+    ./dns.nix
   ];
 }
