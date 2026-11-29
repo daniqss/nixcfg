@@ -168,7 +168,7 @@ in {
       settings =
         {
           init.defaultBranch = "main";
-          core.editor = "hx";
+          core.editor = config.dev.editors.default;
           push.default = "current";
           push.autoSetupRemote = true;
           diff.submodule = "log";
@@ -197,7 +197,19 @@ in {
       enable = true;
 
       settings = {
-        os.editPreset = "helix (hx)";
+        # lazygit has no mitos preset: helix-likes open file:line, nvim takes +line
+        os = let
+          editor = config.dev.editors.default;
+          atLine =
+            if editor == "nvim"
+            then "${editor} +{{line}} -- {{filename}}"
+            else "${editor} -- {{filename}}:{{line}}";
+        in {
+          edit = "${editor} -- {{filename}}";
+          editAtLine = atLine;
+          editAtLineAndWait = atLine;
+          suspend = true;
+        };
 
         keybinding.files = {
           commitChanges = "C";

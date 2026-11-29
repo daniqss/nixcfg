@@ -12,7 +12,6 @@ in {
   config = mkIf cfg.enable {
     programs.helix = {
       enable = true;
-      defaultEditor = true;
 
       settings = {
         theme = "monokai_pro_spectrum_custom";
