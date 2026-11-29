@@ -247,6 +247,7 @@ Scope {
 
               CavaBars {
                 Layout.alignment: Qt.AlignHCenter
+                visible: Player.playing
                 vertical: true
                 reach: Sizes.osd.cover
               }

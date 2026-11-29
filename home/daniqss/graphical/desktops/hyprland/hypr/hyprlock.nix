@@ -18,7 +18,7 @@
       settings = {
         background = {
           monitor = "";
-          path = "${flakeDir}/assets/wallpapers/image8.png";
+          path = "${flakeDir}/assets/wallpapers/chony_chostar.png";
           blur_passes = 1;
           contrast = 0.8916;
           brightness = 0.8172;
