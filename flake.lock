@@ -123,6 +123,26 @@
         "type": "github"
       }
     },
+    "mitos": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795902885,
+        "narHash": "sha256-GRjwiAuLg2lzvyGmztC3ttMFlh5H7wxegCqimCmU+KA=",
+        "owner": "mitos-editor",
+        "repo": "mitos",
+        "rev": "8171aa7d8a916dc5188ae6ca34c560dfdd7daa49",
+        "type": "github"
+      },
+      "original": {
+        "owner": "mitos-editor",
+        "repo": "mitos",
+        "type": "github"
+      }
+    },
     "mnw": {
       "locked": {
         "lastModified": 1784154424,
@@ -310,6 +330,7 @@
       "inputs": {
         "disko": "disko",
         "home-manager": "home-manager",
+        "mitos": "mitos",
         "nixcraft": "nixcraft",
         "nixos-raspberrypi": "nixos-raspberrypi",
         "nixpkgs": "nixpkgs_2",

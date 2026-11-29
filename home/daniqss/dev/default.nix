@@ -18,6 +18,7 @@ in {
     dev.editors.nvim.enable = lib.mkDefault true;
     # dev.editors.emacs.enable = lib.mkDefault true;
     dev.editors.helix.enable = lib.mkDefault true;
+    dev.editors.mitos.enable = lib.mkDefault true;
 
     dev.agents.claude.enable = lib.mkDefault true;
   };

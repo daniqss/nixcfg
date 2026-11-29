@@ -22,6 +22,11 @@
 
     nvf.url = "github:NotAShelf/nvf";
 
+    mitos = {
+      url = "github:mitos-editor/mitos";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     nixcraft = {
       url = "github:loystonpais/nixcraft";
       inputs.nixpkgs.follows = "nixpkgs";

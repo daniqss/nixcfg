@@ -4,5 +4,6 @@ _: {
     # ./emacs
     ./nvim
     ./helix.nix
+    ./mitos.nix
   ];
 }
