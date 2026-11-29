@@ -14,7 +14,7 @@
 in {
   config = lib.mkIf config.graphical.enable {
     home.packages = [
-      matugen
+      pkgs.matugen
     ];
 
     services.awww.enable = true;
