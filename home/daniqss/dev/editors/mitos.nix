@@ -20,7 +20,7 @@ in {
 
     xdg.configFile = {
       "mitos/config.toml".source = toml.generate "mitos-config.toml" {
-        theme = "monokai_pro_spectrum_custom";
+        theme = config.theme.name;
 
         editor = {
           statusline.mode.color = true;
@@ -53,45 +53,9 @@ in {
       "mitos/languages.toml".source =
         toml.generate "mitos-languages.toml" (import ./languages.nix {inherit pkgs;});
 
-      # mitos doesn't bundle helix's monokai_pro_spectrum, so it is rebuilt here on
-      # top of monokai_pro with the spectrum palette, plus the same tweaks as helix
-      "mitos/themes/monokai_pro_spectrum_custom.toml".source = toml.generate "monokai_pro_spectrum_custom.toml" {
-        inherits = "monokai_pro";
-        "ui.background" = {};
-        "ui.statusline.normal" = {
-          fg = "base2";
-          bg = "blue";
-          modifiers = ["bold"];
-        };
-        "ui.statusline.insert" = {
-          fg = "base2";
-          bg = "green";
-          modifiers = ["bold"];
-        };
-        "ui.statusline.select" = {
-          fg = "base2";
-          bg = "purple";
-          modifiers = ["bold"];
-        };
-        palette = {
-          red = "#fc618d";
-          orange = "#fd9353";
-          yellow = "#fce566";
-          green = "#7bd88f";
-          blue = "#5ad4e6";
-          purple = "#948ae3";
-          base0 = "#131313";
-          base1 = "#191919";
-          base2 = "#2a2428";
-          base3 = "#363537";
-          base4 = "#525053";
-          base5 = "#69676c";
-          base6 = "#8b888f";
-          base7 = "#bab6c0";
-          base8 = "#cccccc";
-          base8x0c = "#2b2b2b";
-        };
-      };
+      # same theme as helix, see lib/themes.nix
+      "mitos/themes/${config.theme.name}.toml".source =
+        toml.generate "${config.theme.name}.toml" config.theme.colors.editor;
     };
   };
 }

@@ -3,7 +3,10 @@
   outputs,
 }: {
   inherit (import ./mk-configs.nix {inherit inputs outputs;}) mkNixos mkHome;
-  inherit (import ./options.nix {inherit (inputs.nixpkgs) lib;}) packageEnum mkProgramGroupOptions mkProgramEnableOption mkFontOptions;
+
+  inherit (import ./options.nix {inherit inputs outputs;}) mkPackageEnum mkProgramGroupOptions mkProgramEnableOption mkFontOptions mkThemeOptions;
+
+  themes = import ./themes.nix;
 
   mkMinecraft = import ./mk-minecraft.nix;
   minecraft = import ./minecraft.nix;

@@ -16,6 +16,7 @@
       gpg.enable = true;
       syncthing.enable = false;
     };
+
     desktop = {
       enable = true;
 
@@ -31,6 +32,7 @@
 
       switch.enable = true;
     };
+
     server.enable = false;
 
     hardware.graphics = {

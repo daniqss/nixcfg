@@ -14,7 +14,7 @@ in {
       enable = true;
 
       settings = {
-        theme = "monokai_pro_spectrum_custom";
+        theme = config.theme.name;
 
         editor = {
           color-modes = true;
@@ -48,29 +48,8 @@ in {
         };
       };
 
-      themes.monokai_pro_spectrum_custom = {
-        "inherits" = "monokai_pro_spectrum";
-        "ui.background" = {};
-        "ui.statusline.normal" = {
-          fg = "base2";
-          bg = "blue";
-          modifiers = ["bold"];
-        };
-        "ui.statusline.insert" = {
-          fg = "base2";
-          bg = "green";
-          modifiers = ["bold"];
-        };
-        "ui.statusline.select" = {
-          fg = "base2";
-          bg = "purple";
-          modifiers = ["bold"];
-        };
-        palette = {
-          base8 = "#cccccc";
-          base2 = "#2a2428";
-        };
-      };
+      # see lib/themes.nix
+      themes.${config.theme.name} = config.theme.colors.editor;
 
       languages = import ./languages.nix {inherit pkgs;};
     };

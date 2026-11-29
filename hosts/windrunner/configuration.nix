@@ -15,6 +15,7 @@
       };
       syncthing.enable = false;
     };
+
     desktop = {
       enable = true;
 
@@ -28,6 +29,7 @@
         };
       };
     };
+
     server.enable = false;
 
     hardware.graphics = {
