@@ -1,11 +1,17 @@
 {
   config,
   pkgs,
-  lib,
   ...
 }: {
   config = {
+    theme.wallpaper = ../../assets/wallpapers/chony_chostar.png;
+
     common = {
+      boot = {
+        secureBoot.enable = true;
+        windows.enable = true;
+      };
+
       tailscale = {
         enable = true;
         role = "client";
@@ -39,38 +45,16 @@
 
     server.enable = false;
 
+    # nvidia config
     services.xserver.videoDrivers = ["nvidia"];
     hardware.nvidia = {
-      powerManagement.enable = true;
       open = true;
+      modesetting.enable = true;
+      powerManagement.enable = true;
     };
     boot.initrd.kernelModules = ["nvidia" "nvidia_modeset" "nvidia_uvm" "nvidia_drm"];
-    environment.sessionVariables = {
-      LIBVA_DRIVER_NAME = "nvidia";
-      NVD_BACKEND = "direct";
-      GBM_BACKEND = "nvidia-drm";
-      __GLX_VENDOR_LIBRARY_NAME = "nvidia";
-
-      # gsync/vrr for opengl games (minecraft)
-      __GL_GSYNC_ALLOWED = "1";
-      __GL_VRR_ALLOWED = "1";
-      # cap proton games (dx9-11 and dx12) 3 fps under 144hz, so they stay inside the vrr range
-      DXVK_FRAME_RATE = "141";
-      VKD3D_FRAME_RATE = "141";
-    };
 
     boot.kernelPackages = pkgs.linuxPackages_latest;
-
-    # lanzaboote needs to force false, nevertheless it use systemd-boot under the hood
-    boot.loader.systemd-boot.enable = lib.mkForce false;
-    boot.loader.systemd-boot.consoleMode = "max";
-    # just in case
-    boot.loader.systemd-boot.configurationLimit = 5;
-    boot.loader.efi.canTouchEfiVariables = true;
-    boot.lanzaboote = {
-      enable = true;
-      pkiBundle = "/var/lib/sbctl";
-    };
 
     i18n.defaultLocale = "en_US.UTF-8";
 

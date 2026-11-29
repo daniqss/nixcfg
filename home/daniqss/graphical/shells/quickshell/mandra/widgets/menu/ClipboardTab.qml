@@ -9,19 +9,39 @@ import qs.data
 import qs.widgets.common
 
 // cliphist history with a preview of the selected entry; enter copies it back,
-// shift+delete removes it
+// shift+delete removes it. images show a thumbnail and can be dragged out to
+// other apps as files; ctrl+click marks several entries to drag them together
 FocusScope {
   id: root
 
   readonly property string query: search.text.toLowerCase()
   readonly property var results: Clipboard.entries.filter(e => e.text.toLowerCase().includes(query))
   readonly property var current: results[list.currentIndex] ?? null
+  // ids of the entries marked with ctrl+click
+  property list<string> marked: []
 
   function activate(): void {
     Clipboard.refresh();
     search.clear();
+    root.marked = [];
     list.currentIndex = 0;
     search.focusInput();
+  }
+
+  // the first ctrl+click also marks the entry already selected, as file managers do
+  function toggleMark(entry: var): void {
+    if (root.marked.includes(entry.id))
+      root.marked = root.marked.filter(id => id !== entry.id);
+    else if (root.marked.length === 0 && root.current && root.current.id !== entry.id)
+      root.marked = [root.current.id, entry.id];
+    else
+      root.marked = [...root.marked, entry.id];
+  }
+
+  // dragging a marked entry takes every marked image along, an unmarked one goes alone
+  function dragUris(entry: var): string {
+    const entries = root.marked.includes(entry.id) ? Clipboard.entries.filter(e => e.isImage && root.marked.includes(e.id)) : [entry];
+    return entries.map(e => Clipboard.imageUrl(e) + "\r\n").join("");
   }
 
   function copy(entry: var): void {
@@ -46,7 +66,7 @@ FocusScope {
     id: decode
     onExited: {
       if (root.current?.isImage)
-        root.previewSource = "file://" + Clipboard.imagePath(root.current);
+        root.previewSource = Clipboard.imageUrl(root.current);
     }
   }
 
@@ -96,16 +116,92 @@ FocusScope {
         highlightMoveDuration: 0
 
         delegate: ListRow {
+          id: row
+
           required property var modelData
           required property int index
 
+          // decoded thumbnail, empty until cliphist has written it to the cache
+          property string thumb: ""
+          property point pressPos
+          property bool dragging: false
+          // keeps the grabbed drag image alive while the drag runs
+          property var dragImage: null
+
           width: ListView.view.width - Sizes.menu.scrollGap
           selected: ListView.isCurrentItem
+          marked: root.marked.includes(modelData.id)
           title: modelData.isImage ? "Image" : modelData.text
           subtitle: modelData.isImage ? modelData.text.replace(/^\[\[ binary data /, "").replace(/ \]\]$/, "") : ""
+          imageSource: thumb
           symbol: modelData.isImage ? "image" : "notes"
           symbolColor: Colors.on_surface_variant
-          onClicked: list.currentIndex = index
+          // the list must not flick while an image is being dragged out
+          preventStealing: modelData.isImage
+
+          // a file drag to other apps through the compositor. the menu covers the
+          // whole screen, so it closes once the drag starts to uncover the drop
+          // targets (the bar's workspace buttons switch workspace when hovered)
+          Drag.dragType: Drag.Automatic
+          Drag.supportedActions: Qt.CopyAction
+          Drag.proposedAction: Qt.CopyAction
+          Drag.onDragStarted: MenuState.close()
+
+          Component.onCompleted: {
+            if (modelData.isImage) {
+              thumbDecode.command = Clipboard.decodeCommand(modelData);
+              thumbDecode.running = true;
+            }
+          }
+
+          Process {
+            id: thumbDecode
+            onExited: code => {
+              if (code === 0)
+                row.thumb = Clipboard.imageUrl(row.modelData);
+            }
+          }
+
+          onPressed: mouse => {
+            pressPos = Qt.point(mouse.x, mouse.y);
+            dragging = false;
+          }
+
+          onPositionChanged: mouse => {
+            if (!pressed || dragging || !modelData.isImage || thumb === "")
+              return;
+            if (Math.hypot(mouse.x - pressPos.x, mouse.y - pressPos.y) < Qt.styleHints.startDragDistance)
+              return;
+            dragging = true;
+            const uris = root.dragUris(modelData);
+            // the drag image is the thumbnail, not the full size picture
+            leading.grabToImage(result => {
+              if (!row.pressed) {
+                row.dragging = false;
+                return;
+              }
+              row.dragImage = result;
+              row.Drag.imageSource = result.url;
+              row.Drag.hotSpot = Qt.point(row.leading.width / 2, row.leading.height / 2);
+              row.Drag.mimeData = {
+                "text/uri-list": uris
+              };
+              row.Drag.startDrag(Qt.CopyAction);
+              row.dragging = false;
+              row.dragImage = null;
+            });
+          }
+
+          onClicked: mouse => {
+            if (dragging)
+              return;
+            if (mouse.modifiers & Qt.ControlModifier) {
+              root.toggleMark(modelData);
+            } else {
+              root.marked = [];
+            }
+            list.currentIndex = index;
+          }
           onDoubleClicked: root.copy(modelData)
         }
 

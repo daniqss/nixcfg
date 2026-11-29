@@ -11,8 +11,13 @@ Item {
 
   required property Reveal reveal
   property int edge: Qt.RightEdge
+
   // how far the content travels, the whole panel by default so it fully hides
   property real distance: edge === Qt.LeftEdge || edge === Qt.RightEdge ? width : height
+
+  // draws the hidden content anyway, it is off screen so nothing shows, but the
+  // first frame pays the scene graph setup before the slide instead of during it
+  property bool prerender: false
 
   default property alias content: holder.data
   readonly property alias holder: holder
@@ -27,6 +32,6 @@ Item {
     x: root.edge === Qt.LeftEdge ? -root.offset : root.edge === Qt.RightEdge ? root.offset : 0
     y: root.edge === Qt.TopEdge ? -root.offset : root.edge === Qt.BottomEdge ? root.offset : 0
     // fades faster than it moves so it reads as appearing, not just sliding
-    opacity: Math.min(1, root.reveal.progress * Sizes.reveal.fadeSpeed)
+    opacity: root.prerender ? 1 : Math.min(1, root.reveal.progress * Sizes.reveal.fadeSpeed)
   }
 }

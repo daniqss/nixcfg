@@ -4,8 +4,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// cliphist history; each entry keeps the raw `id<TAB>preview` line since that is
-// what cliphist decode/delete read back from stdin
+// cliphist history; each entry keeps the raw `id<TAB>preview` line
+// since that is what cliphist decode/delete read back from stdin
 Singleton {
   id: root
 
@@ -29,14 +29,21 @@ Singleton {
     Quickshell.execDetached(["cliphist", "wipe"]);
   }
 
-  // where an image entry gets decoded to for its preview
+  // where an image entry gets decoded to, for its thumbnail, preview and drag and drop.
+  // keeps the real extension so apps receiving a dropped file recognise it
   function imagePath(entry: var): string {
-    return Quickshell.cachePath("clipboard/" + entry.id + ".png");
+    return Quickshell.cachePath("clipboard/clipboard-" + entry.id + "." + entry.ext);
   }
 
-  // command that decodes an image entry to imagePath(), skipped when already cached
+  function imageUrl(entry: var): string {
+    return "file://" + imagePath(entry);
+  }
+
+  // command that decodes an image entry to imagePath(), skipped when already cached.
+  // the thumbnail and the preview can decode the same entry at once, so it goes to
+  // a temporary file first and is moved in place, never read half written
   function decodeCommand(entry: var): list<string> {
-    return ["sh", "-c", "mkdir -p \"$(dirname \"$2\")\" && [ -s \"$2\" ] || printf '%s' \"$1\" | cliphist decode > \"$2\"", "sh", entry.line, imagePath(entry)];
+    return ["sh", "-c", "mkdir -p \"$(dirname \"$2\")\" && [ -s \"$2\" ] || { printf '%s' \"$1\" | cliphist decode > \"$2.$$\" && mv \"$2.$$\" \"$2\"; }", "sh", entry.line, imagePath(entry)];
   }
 
   Process {
@@ -48,11 +55,13 @@ Singleton {
         root.entries = this.text.split("\n").filter(l => l.includes("\t")).map(line => {
           const tab = line.indexOf("\t");
           const preview = line.slice(tab + 1);
+          const format = /^\[\[ binary data .* (png|jpe?g|webp|gif|bmp) /.exec(preview);
           return {
             line: line,
             id: line.slice(0, tab),
             text: preview,
-            isImage: /^\[\[ binary data .* (png|jpe?g|webp|gif|bmp) /.test(preview)
+            isImage: format !== null,
+            ext: format ? format[1].replace("jpeg", "jpg") : ""
           };
         });
       }

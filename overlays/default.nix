@@ -10,6 +10,11 @@
       doCheck = false;
     });
 
+    # vim motions, should make a fork or try to upstream it, TODO
+    limine = prev.limine.overrideAttrs (old: {
+      patches = (old.patches or []) ++ [./patches/limine-vim-keys.patch];
+    });
+
     iio-oscilloscope = prev.iio-oscilloscope.overrideAttrs (old: {
       env =
         (old.env or {})

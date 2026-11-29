@@ -1,5 +1,4 @@
 {
-  flakeDir,
   pkgs,
   lib,
   config,
@@ -18,7 +17,7 @@
       settings = {
         background = {
           monitor = "";
-          path = "${flakeDir}/assets/wallpapers/image8.png";
+          path = "${config.theme.wallpaper}";
           blur_passes = 1;
           contrast = 0.8916;
           brightness = 0.8172;
