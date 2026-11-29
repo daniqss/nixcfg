@@ -12,10 +12,9 @@ in {
   config = mkIf cfg.enable {
     programs.helix = {
       enable = true;
-      defaultEditor = true;
 
       settings = {
-        theme = "monokai_pro_spectrum_custom";
+        theme = config.theme.name;
 
         editor = {
           color-modes = true;
@@ -49,119 +48,10 @@ in {
         };
       };
 
-      themes.monokai_pro_spectrum_custom = {
-        "inherits" = "monokai_pro_spectrum";
-        "ui.background" = {};
-        "ui.statusline.normal" = {
-          fg = "base2";
-          bg = "blue";
-          modifiers = ["bold"];
-        };
-        "ui.statusline.insert" = {
-          fg = "base2";
-          bg = "green";
-          modifiers = ["bold"];
-        };
-        "ui.statusline.select" = {
-          fg = "base2";
-          bg = "purple";
-          modifiers = ["bold"];
-        };
-        palette = {
-          base8 = "#cccccc";
-          base2 = "#2a2428";
-        };
-      };
+      # see lib/themes.nix
+      themes.${config.theme.name} = config.theme.colors.editor;
 
-      languages = {
-        language-server = {
-          nixd.command = "${pkgs.nixd}/bin/nixd";
-          clangd.command = "${pkgs.clang-tools}/bin/clangd";
-          zls.command = "${pkgs.zls}/bin/zls";
-          ty = {
-            command = "uv";
-            args = ["run" "ty" "server"];
-          };
-          ruff = {
-            command = "uv";
-            args = ["run" "ruff" "server"];
-          };
-        };
-
-        language = [
-          {
-            name = "nix";
-            auto-format = true;
-            language-servers = ["nixd"];
-            formatter = {
-              command = "${pkgs.alejandra}/bin/alejandra";
-            };
-          }
-          {
-            name = "rust";
-            auto-format = true;
-          }
-          {
-            name = "c";
-            auto-format = true;
-            language-servers = ["clangd"];
-            formatter = {
-              command = "${pkgs.clang-tools}/bin/clang-format";
-            };
-          }
-          {
-            name = "cpp";
-            auto-format = true;
-            language-servers = ["clangd"];
-            formatter = {
-              command = "${pkgs.clang-tools}/bin/clang-format";
-            };
-          }
-          {
-            name = "zig";
-            auto-format = true;
-            language-servers = ["zls"];
-            formatter = {
-              command = "${pkgs.zig}/bin/zig";
-              args = ["fmt" "--stdin"];
-            };
-          }
-          {
-            name = "python";
-            auto-format = true;
-
-            # to use python syntax highlighting with waf, wscript, ...
-            file-types = [
-              "py"
-              "pyi"
-              "py3"
-              "pyw"
-              "ptl"
-              "rpy"
-              "cpy"
-              "ipy"
-              "pyt"
-              {glob = ".python_history";}
-              {glob = ".pythonstartup";}
-              {glob = ".pythonrc";}
-              {glob = "*SConstruct";}
-              {glob = "*SConscript";}
-              {glob = "*sconstruct";}
-              {glob = "wscript";}
-              {glob = "waf";}
-            ];
-            language-servers = ["ty" "ruff"];
-            formatter = {
-              command = "uv";
-              args = ["run" "ruff" "format" "-"];
-            };
-          }
-          {
-            name = "rst";
-            soft-wrap.enable = true;
-          }
-        ];
-      };
+      languages = import ./languages.nix {inherit pkgs;};
     };
   };
 }

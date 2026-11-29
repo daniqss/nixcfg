@@ -5,6 +5,16 @@
   ...
 }: let
   cfg = config.common.boot;
+
+  inherit (config.theme.colors) terminal;
+
+  # limine wants the hex colors without the leading #
+  hex = lib.removePrefix "#";
+  ansi = colors:
+    with colors;
+      [black red green yellow blue magenta cyan white]
+      |> map hex
+      |> lib.concatStringsSep ";";
 in {
   options.common.boot = {
     enable = lib.mkEnableOption "limine as the EFI bootloader" // {default = true;};
@@ -38,23 +48,22 @@ in {
           path: boot():/EFI/Microsoft/Boot/bootmgfw.efi
       '';
 
-      # catppuccin mocha lavender
       style = {
         wallpapers = [];
 
         interface = {
-          brandingColor = "b4befe";
-          helpColor = "b4befe";
-          helpColorBright = "b4befe";
+          brandingColor = hex terminal.accent;
+          helpColor = hex terminal.accent;
+          helpColorBright = hex terminal.accent;
         };
 
         graphicalTerminal = {
-          palette = "1e1e2e;f38ba8;a6e3a1;f9e2af;89b4fa;f5c2e7;94e2d5;cdd6f4";
-          brightPalette = "585b70;f38ba8;a6e3a1;f9e2af;89b4fa;f5c2e7;94e2d5;cdd6f4";
-          background = "1e1e2e";
-          foreground = "cdd6f4";
-          brightBackground = "585b70";
-          brightForeground = "cdd6f4";
+          palette = ansi terminal.normal;
+          brightPalette = ansi terminal.bright;
+          background = hex terminal.background;
+          foreground = hex terminal.foreground;
+          brightBackground = hex terminal.bright.black;
+          brightForeground = hex terminal.bright.white;
         };
       };
     };

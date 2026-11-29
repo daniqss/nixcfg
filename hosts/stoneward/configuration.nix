@@ -4,6 +4,8 @@
   ...
 }: {
   config = {
+    theme.wallpaper = ../../assets/wallpapers/chony_chostar.png;
+
     common = {
       boot = {
         secureBoot.enable = true;

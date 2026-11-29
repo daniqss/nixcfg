@@ -10,10 +10,15 @@ import qs.config
 import qs.widgets.common
 
 Scope {
+  id: root
+
+  property bool ready: false
+  onReadyChanged: barReveal.shown = true
+
   // slides the bar in and out of the left edge
   Reveal {
     id: barReveal
-    shown: true
+    shown: false
   }
 
   CommunicationHandler {
@@ -61,7 +66,8 @@ Scope {
       // follows the slide so the windows reflow along with the bar
       exclusiveZone: Math.round(Sizes.bar.width * barReveal.progress)
       screen: modelData
-      visible: barReveal.active
+      // kept mapped until the first frame is drawn, see root.ready
+      visible: barReveal.active || !root.ready
 
       WlrLayershell.layer: WlrLayer.Bottom
 
@@ -88,6 +94,16 @@ Scope {
         anchors.fill: parent
         reveal: barReveal
         edge: Qt.LeftEdge
+        prerender: !root.ready
+
+        Connections {
+          target: barSlide.Window.window
+          enabled: !root.ready
+
+          function onFrameSwapped() {
+            root.ready = true;
+          }
+        }
 
         Shape {
           anchors.fill: parent

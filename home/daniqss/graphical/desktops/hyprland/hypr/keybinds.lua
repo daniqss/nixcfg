@@ -72,7 +72,7 @@ function default_app(workspace)
   end
 end
 
-hl.bind(mod .. " + 0", function()
+hl.bind(mod .. " + equal", function()
   local d = default_app()
   if d then
     hl.dispatch(d)
