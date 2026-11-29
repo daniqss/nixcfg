@@ -101,6 +101,11 @@ def main [branch: string, --repo(-r): path, --base(-b): string = "HEAD"] {
 
   add-worktree $main_dir $target $branch $base
 
+  # worktree add doesn't fetch submodules, the new checkout has them as empty dirs
+  if ($target | path join .gitmodules | path exists) {
+    git -C $target submodule update --init --recursive
+  }
+
   if $repo_name == "nixcfg" {
     hide-flake-dir $git_dir $target
   }
