@@ -73,7 +73,6 @@ def hide-flake-dir [git_dir: path, target: path] {
 }
 
 def main [branch: string, --repo(-r): path, --base(-b): string = "HEAD"] {
-
   let dir = $repo | default $env.PWD | path expand
 
   # main checkout, even when called from inside another worktree
