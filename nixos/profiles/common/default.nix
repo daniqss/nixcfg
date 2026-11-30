@@ -11,5 +11,6 @@
     ./boot.nix
     ./dns.nix
     ./theme.nix
+    ./ssh.nix
   ];
 }

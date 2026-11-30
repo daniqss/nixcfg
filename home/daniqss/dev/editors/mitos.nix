@@ -16,7 +16,9 @@ in {
   options.dev.editors.mitos.enable = mkEnableOption "enable mitos editor";
 
   config = mkIf cfg.enable {
-    home.packages = [inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default];
+    home.packages = [
+      inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default
+    ];
 
     xdg.configFile = {
       "mitos/config.toml".source = toml.generate "mitos-config.toml" {

@@ -18,6 +18,11 @@
       binfmt.enable = false;
       gpg.enable = false;
       dns.server.enable = true;
+
+      ssh = {
+        enable = true;
+        permitRootLogin = "yes";
+      };
     };
     server = {
       enable = true;
@@ -29,14 +34,6 @@
       minecraft.enable = true;
     };
     desktop.enable = false;
-
-    services.openssh = {
-      enable = true;
-      settings = {
-        PasswordAuthentication = true;
-        PermitRootLogin = "yes";
-      };
-    };
 
     boot.kernelParams = [
       "nvme.max_host_mem_size_mb=128"

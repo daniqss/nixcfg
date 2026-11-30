@@ -23,6 +23,7 @@
       };
 
       syncthing.enable = false;
+      ssh.enable = true;
     };
 
     desktop = {
