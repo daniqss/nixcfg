@@ -112,6 +112,29 @@ hl.on("window.urgent", function(window)
   hl.dispatch(hl.dsp.focus({ window = window }))
 end)
 
+-- reverse the horizontal order of the monitors at runtime
+function swap_monitors()
+  local monitors = hl.get_monitors()
+  if #monitors < 2 then
+    return
+  end
+
+  table.sort(monitors, function(a, b)
+    return a.x > b.x
+  end)
+
+  local x = 0
+  for _, m in ipairs(monitors) do
+    hl.monitor({
+      output = m.name,
+      mode = string.format("%dx%d@%.3f", m.width, m.height, m.refresh_rate),
+      position = string.format("%dx%d", x, m.y),
+      scale = m.scale,
+    })
+    x = x + math.floor(m.width / m.scale)
+  end
+end
+
 hl.workspace_rule({ workspace = "s[true]", gaps_out = { top = 108, right = 192, bottom = 108, left = 192 } })
 -- hyprland has no sensitivity setting under input.touchpad, and device rules
 -- need an exact device name, so every touchpad is read from the kernel and

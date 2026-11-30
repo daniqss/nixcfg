@@ -25,11 +25,15 @@ in {
             then ''"auto"''
             else monitor.scale;
           mirror = lib.optionalString (monitor.mirror != "") "\n\tmirror = \"${monitor.mirror}\",";
+          mode =
+            if monitor.refresh == null
+            then "highrr"
+            else "${toString r.x}x${toString r.y}@${monitor.refresh}";
           vrr = lib.optionalString (monitor.vrr != null) "\n\tvrr = ${toString monitor.vrr},";
         in ''
           hl.monitor({
           	output = "${monitor.name}",
-          	mode = "${toString r.x}x${toString r.y}@${monitor.refresh}",
+          	mode = "${mode}",
           	position = "${toString p.x}x${toString p.y}",
           	scale = ${scale},${mirror}${vrr}
           })''

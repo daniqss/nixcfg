@@ -25,6 +25,7 @@ end
 
 -- rotate focus between monitors
 hl.bind(mod .. " + period", hl.dsp.focus({ monitor = "+1" }))
+hl.bind(mod .. " + SHIFT + period", swap_monitors)
 
 -- workspaces focus and move
 local function workspace_binds(key, focus, workspace)
