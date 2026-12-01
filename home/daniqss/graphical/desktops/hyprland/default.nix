@@ -27,7 +27,7 @@ in {
           mirror = lib.optionalString (monitor.mirror != "") "\n\tmirror = \"${monitor.mirror}\",";
           mode =
             if monitor.refresh == null
-            then "highrr"
+            then "${toString r.x}x${toString r.y}"
             else "${toString r.x}x${toString r.y}@${monitor.refresh}";
           vrr = lib.optionalString (monitor.vrr != null) "\n\tvrr = ${toString monitor.vrr},";
         in ''

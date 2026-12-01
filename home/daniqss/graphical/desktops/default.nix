@@ -96,7 +96,7 @@ in {
             refresh = lib.mkOption {
               type = lib.types.nullOr lib.types.str;
               default = null;
-              description = "refresh rate, null uses the highest one the monitor supports";
+              description = "refresh rate, null uses the highest one the monitor supports at the given resolution";
             };
 
             position = lib.mkOption {
