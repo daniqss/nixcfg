@@ -19,7 +19,7 @@ in {
         vscode.enable = lib.mkDefault config.graphical.enable;
 
         mitos.enable = lib.mkDefault true;
-        nvim.enable = lib.mkDefault false;
+        # nvim.enable = lib.mkDefault false;
         helix.enable = lib.mkDefault false;
         # emacs.enable = lib.mkDefault false;
       };

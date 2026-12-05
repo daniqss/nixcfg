@@ -16,7 +16,7 @@ in {
   imports = [
     ./vscode.nix
     # ./emacs
-    ./nvim
+    # ./nvim
     ./helix.nix
     ./mitos.nix
   ];
