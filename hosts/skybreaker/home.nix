@@ -37,10 +37,17 @@ _: {
     gaming = {
       enable = true;
 
-      minecraft.options = {
-        "key_key.hotbar.1" = "key.keyboard.1";
-        "key_key.hotbar.2" = "key.keyboard.2";
-        maxFps = 60;
+      minecraft = {
+        shaders = false;
+        memory = 6144;
+
+        options = {
+          "key_key.hotbar.1" = "key.keyboard.1";
+          "key_key.hotbar.2" = "key.keyboard.2";
+          maxFps = 60;
+          renderDistance = 10;
+          simulationDistance = 8;
+        };
       };
     };
   };

@@ -140,7 +140,7 @@ __prompt_preexec() {
 
 # collapse the prompt of an accepted line, like nushell's transient prompt
 __prompt_transient() {
-  PROMPT=$'\n''%B%F{yellow}$%f%b '
+  PROMPT=$'\n'"${__prompt_indicator}"
   zle .reset-prompt
   zle -R
 }

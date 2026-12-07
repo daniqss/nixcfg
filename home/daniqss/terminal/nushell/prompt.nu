@@ -121,7 +121,7 @@ $env.PROMPT_COMMAND = {||
 
 $env.PROMPT_COMMAND_RIGHT = ""
 
-$env.PROMPT_INDICATOR = {||
+def nu-indicator []: nothing -> string {
   let code = $env.LAST_EXIT_CODE? | default 0
   let elapsed = $env.CMD_DURATION_MS? | default "0" | into int
 
@@ -143,12 +143,14 @@ $env.PROMPT_INDICATOR = {||
     ""
   }
 
-  $"\n($duration)($status)(ansi yellow_bold)$(ansi reset) "
+  $"($duration)($status)(ansi yellow_bold)$(ansi reset) "
 }
+
+$env.PROMPT_INDICATOR = {|| $"\n(nu-indicator)" }
 
 $env.PROMPT_MULTILINE_INDICATOR = $"(ansi dark_gray)::: (ansi reset)"
 
 $env.TRANSIENT_PROMPT_COMMAND = "\n"
 $env.TRANSIENT_PROMPT_COMMAND_RIGHT = ""
-$env.TRANSIENT_PROMPT_INDICATOR = $"(ansi yellow_bold)$(ansi reset) "
+$env.TRANSIENT_PROMPT_INDICATOR = {|| nu-indicator }
 $env.TRANSIENT_PROMPT_MULTILINE_INDICATOR = ""

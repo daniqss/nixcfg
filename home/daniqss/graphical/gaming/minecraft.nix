@@ -4,7 +4,6 @@
   config,
   pkgs,
   lib,
-  isLaptop,
   ...
 }: let
   inherit (lib) mkIf mkEnableOption mkOption types;
@@ -29,24 +28,15 @@ in {
   options.graphical.gaming.minecraft = {
     enable = mkEnableOption "enable declarative minecraft client";
 
-    lowEnd = mkOption {
-      type = types.bool;
-      default = isLaptop;
-      description = "cheaper graphics defaults, for hosts that can't take the desktop settings";
-    };
-
     shaders = mkOption {
       type = types.bool;
-      default = !cfg.lowEnd;
+      default = true;
       description = "turn the instance shader pack on in iris, iris stays installed either way";
     };
 
     memory = mkOption {
       type = types.int;
-      default =
-        if cfg.lowEnd
-        then 4096
-        else 8192;
+      default = 8192;
       description = "client heap in MiB";
     };
 
@@ -111,16 +101,6 @@ in {
               "key_key.swapOffhand" = "key.keyboard.g";
 
               "key_key.playerlist" = "key.keyboard.f5";
-            }
-            // lib.optionalAttrs cfg.lowEnd {
-              graphicsPreset = ''"fast"'';
-              renderDistance = 8;
-              simulationDistance = 6;
-              entityShadows = false;
-              biomeBlendRadius = 0;
-              mipmapLevels = 2;
-              # decreased
-              particles = 1;
             }
             // cfg.options;
         };
