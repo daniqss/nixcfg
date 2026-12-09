@@ -162,6 +162,8 @@ in {
   config = mkIf config.terminal.enable {
     programs.ssh.settings = forgeSshSettings;
 
+    home.file.".gitconfig".source = config.xdg.configFile."git/config".source;
+
     programs.git = {
       enable = true;
 
