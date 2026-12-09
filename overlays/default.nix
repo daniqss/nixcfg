@@ -10,11 +10,6 @@
       doCheck = false;
     });
 
-    # vim motions, should make a fork or try to upstream it, TODO
-    limine = prev.limine.overrideAttrs (old: {
-      patches = (old.patches or []) ++ [./patches/limine-vim-keys.patch];
-    });
-
     iio-oscilloscope = prev.iio-oscilloscope.overrideAttrs (old: {
       env =
         (old.env or {})
@@ -42,8 +37,8 @@
     });
   };
 
-  stable-packages = final: _prev: {
-    stable = import inputs.nixpkgs-stable {
+  unstable-packages = final: _prev: {
+    unstable = import inputs.nixpkgs-unstable {
       inherit (final.stdenv.hostPlatform) system;
       config.allowUnfree = true;
     };
