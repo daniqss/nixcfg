@@ -20,22 +20,22 @@ in {
         monitor: let
           r = monitor.resolution;
           p = monitor.position;
-          scale =
-            if monitor.scale == "auto"
-            then ''"auto"''
-            else monitor.scale;
+          f = monitor.refresh;
           mirror = lib.optionalString (monitor.mirror != "") "\n\tmirror = \"${monitor.mirror}\",";
-          mode =
-            if monitor.refresh == null
+          mode = assert lib.assertMsg (r != null || f == null)
+          "monitor ${monitor.name}: refresh needs resolution to be set";
+            if r == null
+            then "highres"
+            else if f == null
             then "${toString r.x}x${toString r.y}"
-            else "${toString r.x}x${toString r.y}@${monitor.refresh}";
+            else "${toString r.x}x${toString r.y}@${f}";
           vrr = lib.optionalString (monitor.vrr != null) "\n\tvrr = ${toString monitor.vrr},";
         in ''
           hl.monitor({
           	output = "${monitor.name}",
           	mode = "${mode}",
           	position = "${toString p.x}x${toString p.y}",
-          	scale = ${scale},${mirror}${vrr}
+          	scale = ${toString monitor.scale},${mirror}${vrr}
           })''
       )
       |> builtins.concatStringsSep "\n";

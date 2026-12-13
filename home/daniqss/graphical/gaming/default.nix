@@ -19,6 +19,25 @@ in {
       hollowknight.enable = mkDefault false;
     };
 
+    programs.mangohud = {
+      enable = true;
+
+      settings = {
+        fps = true;
+        frametime = true;
+        frame_timing = true;
+        cpu_stats = true;
+        cpu_temp = true;
+        gpu_stats = true;
+        gpu_temp = true;
+        ram = true;
+        vram = true;
+
+        position = "top-right";
+        toggle_hud = "Shift_R+F12";
+      };
+    };
+
     home.packages = with pkgs; [
       # tetris clon
       apotris
