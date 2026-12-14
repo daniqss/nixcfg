@@ -94,6 +94,7 @@ in {
 
               # values are written verbatim and minecraft wants this one quoted
               graphicsPreset = ''"fancy"'';
+              preferredGraphicsBackend = ''"vulkan"'';
 
               advancedItemTooltips = true;
 
