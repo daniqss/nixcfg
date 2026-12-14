@@ -20,8 +20,30 @@
       check = p: isDerivation p && builtins.elem (getName p) names;
       merge = mergeEqualOption;
     };
+
+  # option holding one of `packages`
+  mkEnumPackageOption = {
+    packages,
+    default,
+    description,
+  }:
+    mkOption {
+      type = packageEnum packages;
+      inherit default description;
+    };
 in {
-  inherit packageEnum;
+  inherit packageEnum mkEnumPackageOption;
+
+  # option holding "native", for a program's built-in feature, or one of `packages` replacing it
+  mkNativeOrPackageOption = {
+    packages,
+    default ? "native",
+    description,
+  }:
+    mkOption {
+      type = types.either (types.enum ["native"]) (packageEnum packages);
+      inherit default description;
+    };
 
   # `enable` and `default` options of a program group, `packages` being the available programs
   mkProgramGroupOptions = {
@@ -30,11 +52,7 @@ in {
     default,
   }: {
     enable = mkEnableOption "the default program of the group";
-
-    default = mkOption {
-      type = packageEnum packages;
-      inherit default description;
-    };
+    default = mkEnumPackageOption {inherit packages default description;};
   };
 
   # enable option of a program inside a group, `group` being its config

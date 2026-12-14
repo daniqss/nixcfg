@@ -9,62 +9,57 @@ in {
     name = "es herida q duele y no se siente";
     slug = "ferreiros";
 
-    version = "26.3";
+    version = "26.4";
 
-    loaderVersion = "0.19.5";
+    loaderVersion = "0.20.1";
 
     icon = ../../../../assets/icons/ferreiros.png;
 
     mods = {
       fabric-api = pkgs.fetchurl {
         name = "fabric-api.jar";
-        url = "https://cdn.modrinth.com/data/P7dR8mSH/versions/v2j28coa/fabric-api-0.162.0%2B26.3.jar";
-        hash = "sha512-WrcJCJUvHSNG0WsSLKMTJ/QFXbWcJ5obw8PFgc41m7VBy6FXMPVbBye+fHxN68SkQSoYPCKODU3qgcc097QSzg==";
+        url = "https://cdn.modrinth.com/data/P7dR8mSH/versions/7GNp109z/fabric-api-0.169.4%2B26.4.jar";
+        hash = "sha512-L+3wpz+c7kRw/YTD5rOUE/CgTYTXpJDqR2cHR/sCbULVj64E3UURPOhuT28i+lK/hQ2ZmvaOQmDT34vebdx9uw==";
       };
       carpet = pkgs.fetchurl {
         name = "carpet.jar";
-        url = "https://cdn.modrinth.com/data/TQTTVgYE/versions/yt9oDFOj/fabric-carpet-26.3%2Bv260915.jar";
-        hash = "sha512-ekebpp61BJy5Q2XVBEvVjJ+XDFCzSEhh/jZ18ZF/fJnBsfUKXgG92d7ZQNdqmVU5AJo2VuBb4vUT8g7BTemRpw==";
+        url = "https://cdn.modrinth.com/data/TQTTVgYE/versions/njLz4gX0/fabric-carpet-26.4%2Bv261209.jar";
+        hash = "sha512-Unky+AK8xTmKS5FjEJ9R1rCaREHbrXN6nsI/yjgbwpqGNyEo+0+kIWkTPQ0AJvCNXheEwPW9L3LLNRHVgeD0yQ==";
       };
       lithium = pkgs.fetchurl {
         name = "lithium.jar";
-        url = "https://cdn.modrinth.com/data/gvQqBUqZ/versions/xS0Q8LSi/lithium-fabric-0.26.2%2Bmc26.3.jar";
-        hash = "sha512-TX/uZhMu7ccf6rk5C5LJXXBY7b2tD+z6wdg2opULl6fKRjr77eYcfvNhzmXh+Sernond5b8uDgzkhq+1xdvuQA==";
+        url = "https://cdn.modrinth.com/data/gvQqBUqZ/versions/TeGISspc/lithium-fabric-0.27.0%2Bmc26.4.jar";
+        hash = "sha512-HQkTq9gdcYQQECCPgT6cZBowcu6Foo8v7cEBOKyD1KOVJwtiT3FXQx0x9zv+IgfDZ6yCqkNpY6YsDmntQO3g1g==";
       };
     };
 
     clientMods = {
       sodium = pkgs.fetchurl {
         name = "sodium.jar";
-        url = "https://cdn.modrinth.com/data/AANobbMI/versions/bAZQdGpg/sodium-fabric-0.9.2%2Bmc26.3.jar";
-        hash = "sha512-8/Jg8gS4zl6Hd8LHP1N5VnVexh84F7C3i15VaOiqQPFIkfFGR1B1EJdHZlx8iKRcoMqajfPGjXnFjs2qjYxLkw==";
+        url = "https://cdn.modrinth.com/data/AANobbMI/versions/Q5eO2uNw/sodium-fabric-0.9.4%2Bmc26.4.jar";
+        hash = "sha512-5N6ohAr1OXWE8LZltqzFUc4BcOQfR0KLEfGHVSaSA8erMTPYnhceoorxTf2tJ54yglIkbn0dE3MV4ljfbLPzkQ==";
       };
       iris = pkgs.fetchurl {
         name = "iris.jar";
-        url = "https://cdn.modrinth.com/data/YL57xq9U/versions/vTN4NRGW/iris-fabric-1.11.7%2Bmc26.3.jar";
-        hash = "sha512-2NMxL3f8UqSOSmzYNv2jNmm968tN4LjA0wrcgIsoczClM+C67zVcwc5jNqJoUdl3U2moAqRma3t6YmavIAiPQg==";
+        url = "https://cdn.modrinth.com/data/YL57xq9U/versions/ZPKMScvh/iris-fabric-1.12.4%2Bmc26.4.jar";
+        hash = "sha512-+m1XDqIzROGK6UEfptFaa9UnHerRokbqamUWBVWzmdBdpETU7kSj8usaCK9PMn44xiHFckeylt7aPtNv92Gcrg==";
       };
       modmenu = pkgs.fetchurl {
         name = "modmenu.jar";
-        url = "https://cdn.modrinth.com/data/mOgUt4GM/versions/kyy7dbrZ/modmenu-21.0.0.jar";
-        hash = "sha512-WIwMVXlj9HeFcu6Bv6/BkLMywm1ZJsX+fj4WFNz44U9Y47yAqXaUUh3QWQfpdTp8hXUEjqdp5Nv0Cj23Sk4mBg==";
-      };
-      multi-key-bindings = pkgs.fetchurl {
-        name = "multi-key-bindings.jar";
-        url = "https://cdn.modrinth.com/data/2VF6JEnL/versions/K6G0Tvao/multi-key-bindings-1.4.1%2B26.3.jar";
-        hash = "sha512-W1cqE//9vTObpBdWI1hDZjK0ExBM3qUFham4fmdVzS+myfRch6M01svI+KsEENWKKtQ6NyqrOvOT4hzKNaHp9g==";
+        url = "https://cdn.modrinth.com/data/mOgUt4GM/versions/hlDwy5VJ/modmenu-22.0.0-rc.1.jar";
+        hash = "sha512-si8RUzhoYk4p4tUSfmg7jwvIXxaStAoYx4MPIwu55a5Pu28lM57vXOVfFWKP0l91+vRcRiDq00y13GZtV5hHYw==";
       };
       shulkerboxtooltip = pkgs.fetchurl {
         name = "shulkerboxtooltip.jar";
-        url = "https://cdn.modrinth.com/data/2M01OLQq/versions/Cj9VEeGt/shulkerboxtooltip-fabric-5.4.2%2B26.3.jar";
-        hash = "sha512-c3IYvaPDX+B1NZXoSYULsDbu/ZUYGlQr29yKt8R3lTCL4Qua7EXKeIB3bBcRGEU20L9Gj+dulMZ02qye1z2IJg==";
+        url = "https://cdn.modrinth.com/data/2M01OLQq/versions/KdyofmCJ/shulkerboxtooltip-fabric-5.4.4%2B26.4.jar";
+        hash = "sha512-9wAOJ5ttvyFmk/VDgHmyV4Arp8wDTJlR6kAh8bjj1plVB7GGYW7Zyn1VbGtWfsMIlXyknGEQbvxM0iNfn3QsXg==";
       };
     };
 
     shaderPack = pkgs.fetchurl {
       name = "complementary-reimagined.zip";
-      url = "https://cdn.modrinth.com/data/HVnmMxH1/versions/Bqen1mJX/ComplementaryReimagined_r5.9.3.zip";
-      hash = "sha512-RTBLHXhir9shd7fmIm/JxnN5EdF6StRsycUZyk3rk18FByzTN82LGaFbuAYrV7VOzux73uTNVy2UhY4pRtN9hQ==";
+      url = "https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip";
+      hash = "sha512-DdhksF52grcyERH/zmZ7dZm/YfjpmlN5Cl/WkRzRaAnkuPOBtdazFukw4U6vr+Hri25pqZxRRZ+TEHjtsiQyHg==";
     };
 
     whitelist = players;
@@ -80,8 +75,8 @@ in {
     client.files = {
       "shaderpacks/complementary-reimagined.zip".source = pkgs.fetchurl {
         name = "complementary-reimagined.zip";
-        url = "https://cdn.modrinth.com/data/HVnmMxH1/versions/Bqen1mJX/ComplementaryReimagined_r5.9.3.zip";
-        hash = "sha512-RTBLHXhir9shd7fmIm/JxnN5EdF6StRsycUZyk3rk18FByzTN82LGaFbuAYrV7VOzux73uTNVy2UhY4pRtN9hQ==";
+        url = "https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip";
+        hash = "sha512-DdhksF52grcyERH/zmZ7dZm/YfjpmlN5Cl/WkRzRaAnkuPOBtdazFukw4U6vr+Hri25pqZxRRZ+TEHjtsiQyHg==";
       };
 
       # merged at launch so the settings iris writes from its menu survive

@@ -103,6 +103,8 @@ in
 
         runtimePrograms = [xdg-open pkgs.pciutils];
 
+        envVars.SDL_VIDEO_DRIVER = "wayland";
+
         files = lib.optionalAttrs (shaderPack != null) {
           "shaderpacks/${shaderPack.name}".source = shaderPack;
           # copied, not symlinked, because iris rewrites it on every apply

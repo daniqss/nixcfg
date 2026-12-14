@@ -84,14 +84,15 @@
               };
 
               resolution = lib.mkOption {
-                type = vec2;
-                description = "monitor resolution";
+                type = lib.types.nullOr vec2;
+                default = null;
+                description = "monitor resolution, null uses the highest one the monitor supports";
               };
 
               refresh = lib.mkOption {
                 type = lib.types.nullOr lib.types.str;
                 default = null;
-                description = "refresh rate, null uses the highest one the monitor supports at the given resolution";
+                description = "refresh rate, null uses the highest one the monitor supports at the chosen resolution. Needs resolution to be set";
               };
 
               position = lib.mkOption {
@@ -100,7 +101,8 @@
               };
 
               scale = lib.mkOption {
-                type = lib.types.str;
+                type = lib.types.float;
+                default = 1.0;
                 description = "scale of the monitor";
               };
 

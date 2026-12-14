@@ -39,21 +39,21 @@ centeredBig("^(Spotify)$")
 -- don't let windows force maximize
 hl.window_rule({ match = { class = ".*" }, suppress_event = "maximize" })
 
--- fullscreen for games
+-- fullscreen and vsync for games (false to tear, true to cap)
 local games = {
-  "^(Stardew Valley)$",
-  "^(cs2)$",
-  "^(steam_app_22380)$",
-  "^(steam_app_1145360)$",
-  "^(steam_app_3241660)$",
-  "^(steam_app_553420)$",
-  "^(steam_app_367520)$", -- hollow knight (proton)
-  "^(Hollow Knight Silksong)$",
-  "^(steam_app_499170)$", -- order of the sinking star (proton)
-  "^(Minecraft [0-9]+(\\.[0-9]+)*$)",
+  { game = "^(Stardew Valley)$", vsync = true },
+  { game = "^(cs2)$", vsync = false },
+  { game = "^(steam_app_22380)$", vsync = true },
+  { game = "^(steam_app_1145360)$", vsync = true },
+  { game = "^(steam_app_3241660)$", vsync = true },
+  { game = "^(steam_app_553420)$", vsync = true },
+  { game = "^(steam_app_367520)$", vsync = true }, -- hollow knight (proton)
+  { game = "^(Hollow Knight Silksong)$", vsync = false },
+  { game = "^(steam_app_499170)$", vsync = false }, -- order of the sinking star (proton)
+  { game = "^(com\\.mojang\\.minecraft)$", vsync = false }
 }
-for _, class in ipairs(games) do
-  hl.window_rule({ match = { class = class }, fullscreen = true })
+for _, g in ipairs(games) do
+  hl.window_rule({ match = { class = g.game }, fullscreen = true, immediate = not g.vsync })
 end
 
 -- the quickshell menu pops in and out at once, it animates its own page switches

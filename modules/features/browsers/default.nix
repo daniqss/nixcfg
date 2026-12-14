@@ -1,4 +1,4 @@
-_: {
+{self, ...}: {
   flake.modules.homeManager.default = {
     config,
     pkgs,
@@ -15,14 +15,14 @@ _: {
         options = {
           enable = lib.mkEnableOption "use browsers from home manager";
 
-          dev = lib.mkOption {
-            type = lib.types.enum availableBrowsers;
+          dev = self.lib.mkEnumPackageOption {
+            packages = availableBrowsers;
             default = chromium;
             description = "dev browser";
           };
 
-          media = lib.mkOption {
-            type = lib.types.enum availableBrowsers;
+          media = self.lib.mkEnumPackageOption {
+            packages = availableBrowsers;
             default = google-chrome;
             description = "multimedia browser";
           };
