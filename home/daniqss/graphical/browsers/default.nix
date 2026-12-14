@@ -1,11 +1,13 @@
 {
   config,
+  outputs,
   pkgs,
   lib,
   ...
 }: let
   inherit (pkgs) chromium google-chrome;
   inherit (lib) mkIf;
+  inherit (outputs.lib) mkEnumPackageOption;
   cfg = config.graphical.browsers;
   availableBrowsers = [chromium google-chrome];
 in {
@@ -20,14 +22,14 @@ in {
       options = {
         enable = lib.mkEnableOption "use browsers from home manager";
 
-        dev = lib.mkOption {
-          type = lib.types.enum availableBrowsers;
+        dev = mkEnumPackageOption {
+          packages = availableBrowsers;
           default = chromium;
           description = "dev browser";
         };
 
-        media = lib.mkOption {
-          type = lib.types.enum availableBrowsers;
+        media = mkEnumPackageOption {
+          packages = availableBrowsers;
           default = google-chrome;
           description = "multimedia browser";
         };

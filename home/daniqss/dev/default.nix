@@ -1,8 +1,10 @@
 {
   lib,
+  pkgs,
   config,
   ...
 }: let
+  inherit (lib) mkDefault mkEnableOption;
   cfg = config.dev;
 in {
   imports = [
@@ -11,12 +13,12 @@ in {
     ./agents
   ];
 
-  options.dev.enable = lib.mkEnableOption "enable editors and langs";
+  options.dev.enable = mkEnableOption "enable editors and langs";
 
   config = lib.mkIf cfg.enable {
     dev = {
       editors = {
-        vscode.enable = lib.mkDefault config.graphical.enable;
+        vscode.enable = mkDefault config.graphical.enable;
 
         mitos.enable = lib.mkDefault true;
         # nvim.enable = lib.mkDefault false;
@@ -24,7 +26,7 @@ in {
         # emacs.enable = lib.mkDefault false;
       };
 
-      agents.claude.enable = lib.mkDefault true;
+      agents.claude.enable = mkDefault true;
     };
   };
 }

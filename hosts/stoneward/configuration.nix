@@ -30,8 +30,7 @@
       enable = true;
       gaming.enable = true;
 
-      # kernel and scx_full-1.1.3 desajustement, so disable for now
-      # lavd.enable = config.desktop.gaming.enable;
+      lavd.enable = config.desktop.gaming.enable;
 
       vm = {
         podman.enable = true;
