@@ -21,7 +21,7 @@ in
 
     # TODO: use sops for full automation
     # for now copied from /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt
-    ca = ../hosts/${hostname}/caddy-root.crt;
+    ca = ../modules/hosts/${hostname}/caddy-root.crt;
   in {
     inherit hostname;
     inherit (caddy) address;

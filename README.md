@@ -18,8 +18,8 @@ this is basically a little guide to remember the next time I add a host or reins
 4. clone the repo and,
   - if ur adding a new host
     1. set up wifi with `nmtui` if ur on a laptop
-    2. add the new host in `~/nixcfg/hosts/default.nix`
-    3. create a new folder called after the new host's name in `~/nixcfg/hosts` with the required files and options
+    2. create `~/nixcfg/modules/hosts/<HOSTNAME>/default.nix` declaring `configurations.nixos.<HOSTNAME>` (copy another host)
+    3. put the host's own files next to it with a leading `_` (`_configuration.nix`, `_hardware-configuration.nix`...) so import-tree skips them
 5. run `sudo nixos-rebuild boot --flake ~/nixcfg/#<HOSTNAME>` and `reboot`
 6. if it's a server (`server.enable = true`), follow [new server](#new-server)
 7. enjoy
@@ -37,7 +37,7 @@ the servers expose their services through caddy at `<service>.<host>.tailb76493.
 | `https://bondsmith.tailb76493.ts.net`        | immich, for the phone app |
 
 tailscale doesn't resolve nor issue certs for subdomains of a machine yet ([#1196](https://github.com/tailscale/tailscale/issues/1196), [#7081](https://github.com/tailscale/tailscale/issues/7081)), so meanwhile
-- caddy signs the subdomains with its internal ca, whose root cert is copied to `hosts/<host>/caddy-root.crt`
+- caddy signs the subdomains with its internal ca, whose root cert is copied to `modules/hosts/<host>/caddy-root.crt`
 - `lib/homelab.nix` collects the servers, and every nixos host with tailscale gets the subdomains in `/etc/hosts` and trusts their cas, also in the chrome nss db through home manager
 - the phone can't do any of that, so the immich app uses the bare machine name with the real tailscale cert
 
@@ -47,8 +47,8 @@ tailscale doesn't resolve nor issue certs for subdomains of a machine yet ([#119
 2. switch it, caddy creates its root ca on the first start
 3. copy the root cert to the repo and track it, flakes ignore untracked files
    ```sh
-   sudo cat /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt > hosts/<host>/caddy-root.crt
-   git add hosts/<host>/caddy-root.crt
+   sudo cat /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt > modules/hosts/<host>/caddy-root.crt
+   git add modules/hosts/<host>/caddy-root.crt
    ```
 4. switch every host, the server included, so they trust it
 5. if it runs forgejo, create the admin with `forgejo-admin user create --admin --username <user> --email <email> --random-password`

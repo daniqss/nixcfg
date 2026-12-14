@@ -19,8 +19,8 @@ in {
     # 1. set it to the server's `tailscale ip -4`
     # 2. switch it, caddy creates its root ca on the first start
     # 3. copy the root cert to the repo and track it, flakes ignore untracked files
-    #    sudo cat /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt > hosts/<host>/caddy-root.crt
-    #    git add hosts/<host>/caddy-root.crt
+    #    sudo cat /var/lib/caddy/.local/share/caddy/pki/authorities/local/root.crt > modules/hosts/<host>/caddy-root.crt
+    #    git add modules/hosts/<host>/caddy-root.crt
     # 4. switch every host, the server included, so they trust it
     address = lib.mkOption {
       type = lib.types.nullOr lib.types.str;

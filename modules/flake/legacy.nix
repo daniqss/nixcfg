@@ -11,7 +11,5 @@ in {
 
     overlays = import ../../overlays {inherit inputs outputs;};
     templates = import ../../templates {inherit inputs outputs;};
-    nixosConfigurations = import ../../hosts {inherit inputs outputs;};
-    homeConfigurations = import ../../home {inherit outputs;};
   };
 }

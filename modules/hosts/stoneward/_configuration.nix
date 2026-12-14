@@ -4,7 +4,7 @@
   ...
 }: {
   config = {
-    theme.wallpaper = ../../assets/wallpapers/chony_chostar.png;
+    theme.wallpaper = ../../../assets/wallpapers/chony_chostar.png;
 
     common = {
       boot = {
