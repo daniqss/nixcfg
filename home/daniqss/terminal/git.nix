@@ -114,7 +114,7 @@
   forgeGitUrls = lib.listToAttrs (
     map (forge:
       lib.nameValuePair "${forge.user}@${forge.host}:" {
-        insteadOf = "https://${forge.host}/";
+        pushInsteadOf = "https://${forge.host}/";
       })
     (lib.filter (forge: forge.rewriteHttps) cfg.forges)
   );
@@ -213,9 +213,13 @@ in {
           suspend = true;
         };
 
-        keybinding.files = {
-          commitChanges = "C";
-          commitChangesWithEditor = "c";
+        keybinding = {
+          files = {
+            commitChanges = "C";
+            commitChangesWithEditor = "c";
+          };
+          universal.push = "<disabled>";
+          branches.pushTag = "<disabled>";
         };
 
         gui = {
