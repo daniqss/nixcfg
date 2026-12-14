@@ -11,7 +11,7 @@ in {
   imports = [
     ./zsh.nix
     ./nushell.nix
-    ./git.nix
+    ./git
     ./ssh.nix
     ./multiplexer.nix
   ];
