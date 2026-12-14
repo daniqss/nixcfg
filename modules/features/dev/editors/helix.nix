@@ -49,7 +49,7 @@ _: {
           };
         };
 
-        # see lib/themes.nix
+        # see ../../desktop/theme/_themes.nix
         themes.${config.theme.name} = config.theme.colors.editor;
 
         languages = import ./_languages.nix {inherit pkgs;};

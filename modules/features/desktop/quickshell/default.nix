@@ -1,6 +1,5 @@
 _: {
   flake.modules.homeManager.default = {
-    flakeDir,
     pkgs,
     lib,
     config,
@@ -8,7 +7,7 @@ _: {
   }: let
     cfg = config.graphical.shells.quickshell;
     storeDir = ./. + "/${cfg.configName}";
-    liveDir = "${flakeDir}/modules/features/desktop/quickshell/${cfg.configName}";
+    liveDir = "${config.nixcfg.flakeDir}/modules/features/desktop/quickshell/${cfg.configName}";
   in {
     options.graphical.shells.quickshell = {
       enable = lib.mkEnableOption "enable quickshell as shell bar";

@@ -1,13 +1,17 @@
 _: {
   flake.modules.homeManager.default = {
-    outputs,
     lib,
     config,
     ...
   }: let
     cfg = config.graphical.emulators;
   in {
-    options.graphical.emulators.alacritty.enable = outputs.lib.mkProgramEnableOption cfg "alacritty";
+    options.graphical.emulators.alacritty.enable =
+      lib.mkEnableOption "alacritty"
+      // {
+        default = cfg.enable && lib.getName cfg.default == "alacritty";
+        defaultText = lib.literalMD "whether alacritty is the group default";
+      };
 
     config = lib.mkIf cfg.alacritty.enable {
       programs.alacritty = {

@@ -1,12 +1,10 @@
 {pkgs}: let
-  mkMinecraft = import ./mk-minecraft.nix {inherit pkgs;};
+  mkMinecraft = import ./_mk.nix {inherit pkgs;};
 
   players = {
     ranicocs = "adce2a00-a1de-4904-a8d6-4474668a0a15";
   };
 in {
-  # TODO: this must be refactor
-  # maybe flake parts and dendritic pattern could help
   ferreiros = mkMinecraft {
     name = "es herida q duele y no se siente";
     slug = "ferreiros";
@@ -15,7 +13,7 @@ in {
 
     loaderVersion = "0.19.5";
 
-    icon = ../assets/icons/ferreiros.png;
+    icon = ../../../../assets/icons/ferreiros.png;
 
     mods = {
       fabric-api = pkgs.fetchurl {

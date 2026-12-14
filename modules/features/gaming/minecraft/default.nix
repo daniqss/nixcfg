@@ -1,13 +1,11 @@
-_: {
+{inputs, ...}: {
   flake.modules.nixos.default = {
-    inputs,
-    outputs,
     lib,
     config,
     pkgs,
     ...
   }: let
-    instances = outputs.lib.minecraft {inherit pkgs;};
+    instances = import ./_instances.nix {inherit pkgs;};
   in {
     imports = [inputs.nixcraft.nixosModules.default];
 
@@ -54,12 +52,9 @@ _: {
   };
 
   flake.modules.homeManager.default = {
-    inputs,
-    outputs,
     config,
     pkgs,
     lib,
-    isLaptop,
     ...
   }: let
     inherit (lib) mkIf mkEnableOption mkOption types;
@@ -86,7 +81,7 @@ _: {
 
       lowEnd = mkOption {
         type = types.bool;
-        default = isLaptop;
+        default = config.host.isLaptop;
         description = "cheaper graphics defaults, for hosts that can't take the desktop settings";
       };
 
@@ -181,7 +176,7 @@ _: {
           };
 
           instances =
-            outputs.lib.minecraft {inherit pkgs;}
+            import ./_instances.nix {inherit pkgs;}
             |> lib.mapAttrs (name: minecraft:
               lib.recursiveUpdate minecraft.client {
                 desktopEntry.extraConfig.exec = "${launcher name}";

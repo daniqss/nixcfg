@@ -2,7 +2,6 @@
   config,
   pkgs,
   lib,
-  username,
   ...
 }: {
   config = {
@@ -40,12 +39,6 @@
       "nvme_core.default_ps_max_latency_us=0"
       "pcie_aspm=off"
     ];
-
-    users.users.${username} = {
-      isNormalUser = true;
-      description = "${username}";
-      extraGroups = ["networkmanager" "wheel"];
-    };
 
     hardware.graphics = {
       enable = true;

@@ -2,17 +2,18 @@ _: {
   flake.modules.nixos.default = {
     config,
     lib,
-    username,
     ...
-  }: {
+  }: let
+    home = config.users.users.${config.nixcfg.admin}.home;
+  in {
     options.common.syncthing.enable = lib.mkEnableOption "enable Syncthing";
 
     config = lib.mkIf config.common.syncthing.enable {
       services.syncthing = {
         enable = true;
-        user = username;
-        dataDir = "/home/${username}";
-        configDir = "/home/${username}/.config/syncthing";
+        user = config.nixcfg.admin;
+        dataDir = home;
+        configDir = "${home}/.config/syncthing";
         overrideDevices = true;
         overrideFolders = true;
 
@@ -26,7 +27,7 @@ _: {
           };
           folders = {
             "sync" = {
-              path = "/home/${username}/sync";
+              path = "${home}/sync";
               devices = ["skybreaker" "windrunner" "stoneward" "phone1"];
             };
           };

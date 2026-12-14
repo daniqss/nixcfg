@@ -1,6 +1,5 @@
 _: {
   flake.modules.nixos.default = {
-    username,
     lib,
     config,
     ...
@@ -25,7 +24,7 @@ _: {
         };
       };
 
-      users.extraGroups.vboxusers.members = ["${username}"];
+      users.extraGroups.vboxusers.members = [config.nixcfg.admin];
     };
   };
 }

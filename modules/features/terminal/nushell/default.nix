@@ -1,6 +1,5 @@
 _: {
   flake.modules.homeManager.default = {
-    outputs,
     pkgs,
     lib,
     config,
@@ -15,7 +14,12 @@ _: {
       then lib.getExe config.programs.direnv.package
       else "direnv";
   in {
-    options.terminal.shell.nushell.enable = outputs.lib.mkProgramEnableOption config.terminal.shell "nushell";
+    options.terminal.shell.nushell.enable =
+      lib.mkEnableOption "nushell"
+      // {
+        default = config.terminal.shell.enable && lib.getName config.terminal.shell.default == "nushell";
+        defaultText = lib.literalMD "whether nushell is the group default";
+      };
 
     config = mkIf cfg.enable {
       programs.nushell = {

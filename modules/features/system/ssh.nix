@@ -1,6 +1,5 @@
 _: {
   flake.modules.nixos.default = {
-    username,
     lib,
     config,
     ...
@@ -25,7 +24,7 @@ _: {
       authorizedKeys = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [];
-        description = "public keys allowed to log in as ${username}";
+        description = "public keys allowed to log in as the admin user";
       };
     };
 
@@ -40,7 +39,7 @@ _: {
         };
       };
 
-      users.users.${username}.openssh.authorizedKeys.keys = cfg.authorizedKeys;
+      users.users.${config.nixcfg.admin}.openssh.authorizedKeys.keys = cfg.authorizedKeys;
     };
   };
 }

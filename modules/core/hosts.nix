@@ -18,7 +18,7 @@
       module = mkOption {
         type = types.deferredModule;
         default = {};
-        description = "the host's own module, on top of the core one";
+        description = "the host's own module, on top of the shared default one";
       };
     };
   };
@@ -43,18 +43,11 @@ in {
       |> lib.mapAttrs (hostname: host:
         inputs.nixpkgs.lib.nixosSystem {
           inherit (host) system;
-          specialArgs = {
-            inherit inputs;
-            outputs = self;
-          };
 
           modules = [
             {
               networking.hostName = hostname;
               nixpkgs.hostPlatform = host.system;
-
-              # TODO: drop with the rest of the legacy args in core/users.nix
-              _module.args.hostname = hostname;
             }
             host.module
             self.modules.nixos.default
@@ -64,35 +57,25 @@ in {
     homeConfigurations =
       config.configurations.home
       |> lib.mapAttrs (name: home: let
-        inherit (home) system;
         username = lib.head (lib.splitString "@" name);
-        hostname = lib.last (lib.splitString "@" name);
       in
         inputs.home-manager.lib.homeManagerConfiguration {
           # on nixos these come from the system, here we build pkgs ourselves
           pkgs = import inputs.nixpkgs {
-            inherit system;
+            inherit (home) system;
             config.allowUnfree = true;
             overlays = lib.attrValues self.overlays;
           };
 
-          extraSpecialArgs = {
-            inherit inputs;
-            outputs = self;
-          };
-
           modules = [
-            home.module
             {
-              # TODO: replace these with options shared with nixos
-              _module.args = {
-                inherit system username hostname;
-                isNixOS = false;
-                isLaptop = lib.mkDefault false;
-                hmDir = lib.mkDefault username;
-                flakeDir = lib.mkDefault "/home/${username}/nixcfg";
+              home = {
+                inherit username;
+                homeDirectory = "/home/${username}";
               };
             }
+            home.module
+            self.modules.homeManager.default
           ];
         });
   };

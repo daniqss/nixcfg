@@ -1,6 +1,5 @@
 _: {
   flake.modules.nixos.default = {
-    username,
     pkgs,
     lib,
     config,
@@ -17,7 +16,7 @@ _: {
       programs.virt-manager.enable = true;
       environment.systemPackages = [pkgs.virtiofsd];
 
-      users.users.${username}.extraGroups = ["libvirtd" "kvm" "input"];
+      users.users.${config.nixcfg.admin}.extraGroups = ["libvirtd" "kvm" "input"];
     };
   };
 }

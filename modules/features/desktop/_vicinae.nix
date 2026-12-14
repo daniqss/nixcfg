@@ -1,6 +1,5 @@
 {
   inputs,
-  system,
   lib,
   config,
   ...
@@ -45,7 +44,7 @@
         };
       };
 
-      extensions = with inputs.vicinae-extensions.packages.${system}; [
+      extensions = with inputs.vicinae-extensions.packages.${pkgs.stdenv.hostPlatform.system}; [
         # bluetooth
         nix
         wifi-commander

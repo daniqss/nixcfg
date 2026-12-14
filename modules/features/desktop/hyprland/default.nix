@@ -1,15 +1,14 @@
 _: {
   flake.modules.nixos.default = {
-    username,
     config,
     pkgs,
     lib,
     ...
   }: let
     inherit (lib) mkIf;
-    cfg' = config.home-manager.users.${username};
+    users = config.nixcfg.users |> lib.attrNames |> map (name: config.home-manager.users.${name});
   in {
-    config = mkIf cfg'.graphical.desktops.hyprland.enable {
+    config = mkIf (lib.any (user: user.graphical.desktops.hyprland.enable) users) {
       environment.variables.NIXOS_OZONE_WL = "1";
 
       # hyprlock falls back to /etc/pam.d/su without its own pam service
@@ -39,7 +38,6 @@ _: {
   };
 
   flake.modules.homeManager.default = {
-    outputs,
     lib,
     config,
     ...
@@ -47,7 +45,12 @@ _: {
     inherit (lib) mkIf mkDefault;
     cfg = config.graphical.desktops;
   in {
-    options.graphical.desktops.hyprland.enable = outputs.lib.mkProgramEnableOption cfg "hyprland";
+    options.graphical.desktops.hyprland.enable =
+      lib.mkEnableOption "hyprland"
+      // {
+        default = cfg.enable && lib.getName cfg.default == "hyprland";
+        defaultText = lib.literalMD "whether hyprland is the group default";
+      };
 
     config = mkIf cfg.hyprland.enable {
       graphical.desktops.monitorToDesktopConfig = monitors:

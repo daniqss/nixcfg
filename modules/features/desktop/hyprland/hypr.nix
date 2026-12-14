@@ -1,6 +1,5 @@
 _: {
   flake.modules.homeManager.default = {
-    username,
     pkgs,
     lib,
     config,
@@ -34,7 +33,7 @@ _: {
       kb_layout = "${cfg.layoutsToDesktopConfig cfg.layouts}"
       kb_variant = "${cfg.variantsToDesktopConfig cfg.layouts}"
       emulator = "${lib.getExe config.graphical.emulators.default}"
-      screenshotDir = "/home/${username}/Pictures/screenshots"
+      screenshotDir = "${config.home.homeDirectory}/Pictures/screenshots"
       gnomePortal = "${gnomePortal}"
 
       vicinae_enabled = false

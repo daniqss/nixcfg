@@ -1,6 +1,5 @@
-_: {
+{self, ...}: {
   flake.modules.nixos.default = {
-    outputs,
     config,
     lib,
     ...
@@ -78,7 +77,7 @@ _: {
 
     config = lib.mkIf cfg.server.enable {
       common.dns.server.clients =
-        outputs.nixosConfigurations
+        self.nixosConfigurations
         |> lib.filterAttrs (_: host: host.config.common.tailscale.enable)
         |> lib.mapAttrs (_: host: host.config.common.dns.client.blocked);
 

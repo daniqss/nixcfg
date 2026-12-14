@@ -1,7 +1,5 @@
 _: {
   flake.modules.homeManager.default = {
-    username,
-    hmDir,
     lib,
     config,
     ...
@@ -9,8 +7,8 @@ _: {
     inherit (lib) mkOption mkEnableOption mkIf optionalAttrs types;
     cfg = config.terminal.git;
 
-    defaultName = username;
-    defaultPersonalName = hmDir;
+    defaultName = config.home.username;
+    defaultPersonalName = "daniqss";
     defaultEmail = "danielqueijo14@gmail.com";
     defaultKey = "33B0B872CC87EB05C27E7251B0B76101F06F56D7";
 

@@ -1,7 +1,7 @@
 {
   config,
   nixos-raspberrypi,
-  system,
+  pkgs,
   ...
 }: {
   boot.loader.raspberry-pi = {
@@ -12,7 +12,7 @@
   # TODO: drop once nixos-raspberrypi main moves to nixpkgs 26.05
   # in favor of inputs.nixos-raspberrypi.lib.nixosSystem
   boot.kernelPackages =
-    nixos-raspberrypi.packages.${system}.linuxPackages_rpi5.extend
+    nixos-raspberrypi.packages.${pkgs.stdenv.hostPlatform.system}.linuxPackages_rpi5.extend
     (_self: super: {
       kernel = super.kernel.overrideAttrs (old: {
         passthru =

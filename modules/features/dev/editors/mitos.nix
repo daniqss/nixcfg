@@ -2,9 +2,8 @@
 # there is no home-manager module, so the toml files are written by hand. mitos
 # rejects unknown editor settings: after updating it, check `ms --migrate-config
 # ~/.config/mitos/config.toml --stdout` for renamed keys
-_: {
+{inputs, ...}: {
   flake.modules.homeManager.default = {
-    inputs,
     pkgs,
     lib,
     config,
@@ -56,7 +55,7 @@ _: {
         "mitos/languages.toml".source =
           toml.generate "mitos-languages.toml" (import ./_languages.nix {inherit pkgs;});
 
-        # same theme as helix, see lib/themes.nix
+        # same theme as helix, see ../../desktop/theme/_themes.nix
         "mitos/themes/${config.theme.name}.toml".source =
           toml.generate "${config.theme.name}.toml" config.theme.colors.editor;
       };

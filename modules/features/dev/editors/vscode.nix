@@ -1,6 +1,5 @@
 _: {
   flake.modules.homeManager.default = {
-    flakeDir,
     pkgs,
     lib,
     config,
@@ -113,7 +112,7 @@ _: {
             }
           ];
       };
-      xdg.configFile."VSCodium/User/settings.json".source = config.lib.file.mkOutOfStoreSymlink "${flakeDir}/modules/features/dev/editors/settings.json";
+      xdg.configFile."VSCodium/User/settings.json".source = config.lib.file.mkOutOfStoreSymlink "${config.nixcfg.flakeDir}/modules/features/dev/editors/settings.json";
     };
   };
 }

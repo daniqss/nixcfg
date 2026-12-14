@@ -1,6 +1,7 @@
-_: {
+{config, ...}: let
+  inherit (config) homelab;
+in {
   flake.modules.homeManager.default = {
-    outputs,
     pkgs,
     lib,
     config,
@@ -9,7 +10,7 @@ _: {
     certutil = lib.getExe' pkgs.nss.tools "certutil";
     nssdb = "sql:${config.home.homeDirectory}/.pki/nssdb";
   in {
-    # homelab caddy cas from lib/homelab.nix
+    # homelab caddy cas from ../services/homelab.nix
     config = lib.mkIf (config.graphical.browsers.enable && config.terminal.ssh.homelab.enable) {
       home.activation.trustHomelab = lib.hm.dag.entryAfter ["writeBoundary"] (''
           run mkdir -p ${config.home.homeDirectory}/.pki/nssdb
@@ -22,7 +23,7 @@ _: {
             run ${certutil} -A -d ${nssdb} -t "C,," -n "${server.hostname} caddy" -i ${ca}
           '')
           server.ca)
-        outputs.lib.homelab);
+        homelab);
     };
   };
 }

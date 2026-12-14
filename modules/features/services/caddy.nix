@@ -1,6 +1,5 @@
 _: {
   flake.modules.nixos.default = {
-    hostname,
     config,
     lib,
     ...
@@ -12,7 +11,7 @@ _: {
 
       domain = lib.mkOption {
         type = lib.types.str;
-        default = "${hostname}.tailb76493.ts.net";
+        default = "${config.networking.hostName}.tailb76493.ts.net";
         description = "tailscale magicdns name of the machine";
       };
 
@@ -35,7 +34,7 @@ _: {
         description = "upstream served at the bare domain with the tailscale certificate";
       };
 
-      # see lib/homelab.nix for why the subdomains need the caddy internal ca
+      # see ./homelab.nix for why the subdomains need the caddy internal ca
       proxies = lib.mkOption {
         type = lib.types.attrsOf (lib.types.submodule {
           options.upstream = lib.mkOption {
@@ -52,7 +51,7 @@ _: {
       services.caddy = {
         enable = true;
 
-        # the root ca is trusted through lib/homelab.nix, not by caddy itself
+        # the root ca is trusted through ./homelab.nix, not by caddy itself
         globalConfig = ''
           skip_install_trust
         '';

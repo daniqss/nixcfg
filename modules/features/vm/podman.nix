@@ -1,6 +1,5 @@
 _: {
   flake.modules.nixos.default = {
-    username,
     config,
     lib,
     ...
@@ -13,7 +12,7 @@ _: {
         dockerCompat = true;
       };
 
-      users.users.${username}.extraGroups = ["podman"];
+      users.users.${config.nixcfg.admin}.extraGroups = ["podman"];
     };
   };
 }

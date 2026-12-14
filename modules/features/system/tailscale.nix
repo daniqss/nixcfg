@@ -1,6 +1,7 @@
-_: {
+{config, ...}: let
+  inherit (config) homelab;
+in {
   flake.modules.nixos.default = {
-    outputs,
     pkgs,
     lib,
     config,
@@ -19,13 +20,13 @@ _: {
     config = lib.mkIf config.common.tailscale.enable {
       services.resolved.enable = true;
 
-      # homelab services, see lib/homelab.nix
+      # homelab services, see ../services/homelab.nix
       networking.hosts =
-        outputs.lib.homelab
+        homelab
         |> map (server: {${server.address} = server.domains;})
         |> lib.zipAttrsWith (_: lib.concatLists);
       security.pki.certificateFiles =
-        outputs.lib.homelab
+        homelab
         |> lib.concatMap (server: server.ca);
 
       services.tailscale = {

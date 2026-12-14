@@ -1,6 +1,5 @@
 _: {
   flake.modules.nixos.default = {
-    username,
     pkgs,
     config,
     lib,
@@ -22,11 +21,7 @@ _: {
         alsa.enable = true;
       };
 
-      users.users.${username} = {
-        isNormalUser = true;
-        description = "${username}";
-        extraGroups = ["networkmanager" "wheel" "adbusers" "input"];
-      };
+      users.users = config.nixcfg.users |> lib.mapAttrs (_: _: {extraGroups = ["adbusers" "input"];});
       environment.systemPackages = with pkgs; [
         pulseaudio
         distrobox

@@ -38,7 +38,7 @@ the servers expose their services through caddy at `<service>.<host>.tailb76493.
 
 tailscale doesn't resolve nor issue certs for subdomains of a machine yet ([#1196](https://github.com/tailscale/tailscale/issues/1196), [#7081](https://github.com/tailscale/tailscale/issues/7081)), so meanwhile
 - caddy signs the subdomains with its internal ca, whose root cert is copied to `modules/hosts/<host>/caddy-root.crt`
-- `lib/homelab.nix` collects the servers, and every nixos host with tailscale gets the subdomains in `/etc/hosts` and trusts their cas, also in the chrome nss db through home manager
+- `modules/features/services/homelab.nix` collects the servers into the flake level `homelab` option, and every nixos host with tailscale gets the subdomains in `/etc/hosts` and trusts their cas, also in the chrome nss db through home manager
 - the phone can't do any of that, so the immich app uses the bare machine name with the real tailscale cert
 
 
