@@ -1,4 +1,4 @@
-_: {
+{self, ...}: {
   flake.modules.homeManager.default = {
     pkgs,
     lib,
@@ -20,14 +20,10 @@ _: {
     };
   in {
     options.graphical.desktops =
-      {
-        enable = lib.mkEnableOption "the default program of the group";
-
-        default = lib.mkOption {
-          type = lib.types.package;
-          default = pkgs.hyprland;
-          description = "which desktop to use, only hyprland for now";
-        };
+      self.lib.mkProgramGroupOptions {
+        description = "which desktop to use";
+        packages = [pkgs.hyprland];
+        default = pkgs.hyprland;
       }
       // {
         layouts = lib.mkOption {

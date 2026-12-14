@@ -1,4 +1,4 @@
-_: {
+{self, ...}: {
   flake.modules.nixos.default = {
     config,
     pkgs,
@@ -44,12 +44,7 @@ _: {
     inherit (lib) mkIf mkDefault;
     cfg = config.graphical.desktops;
   in {
-    options.graphical.desktops.hyprland.enable =
-      lib.mkEnableOption "hyprland"
-      // {
-        default = cfg.enable && lib.getName cfg.default == "hyprland";
-        defaultText = lib.literalMD "whether hyprland is the group default";
-      };
+    options.graphical.desktops.hyprland.enable = self.lib.mkProgramEnableOption cfg "hyprland";
 
     config = mkIf cfg.hyprland.enable {
       graphical.desktops.monitorToDesktopConfig = monitors:

@@ -1,33 +1,10 @@
-_: let
-  shells = ["zsh" "nushell"];
-in {
-  flake.modules.homeManager.default = {
-    pkgs,
-    lib,
-    config,
-    ...
-  }: let
-    cfg = config.terminal.shell;
-  in {
-    options.terminal.shell = {
-      enable = lib.mkEnableOption "the default shell";
-
-      default = lib.mkOption {
-        type = lib.types.package;
-        default = pkgs.zsh;
-        description = ''
-          Which shell to use, one of ${toString shells}. The package will be installed in NixOS config from this selection
-        '';
-      };
+{self, ...}: {
+  flake.modules.homeManager.default = {pkgs, ...}: {
+    options.terminal.shell = self.lib.mkProgramGroupOptions {
+      description = "Which shell to use. The package will be installed in NixOS config from this selection";
+      packages = with pkgs; [zsh nushell];
+      default = pkgs.zsh;
     };
-
-    config.assertions = [
-      {
-        # compared by name so overridden packages are still accepted
-        assertion = lib.elem (lib.getName cfg.default) shells;
-        message = "terminal.shell.default must be one of ${toString shells}, got ${lib.getName cfg.default}";
-      }
-    ];
   };
 
   flake.modules.nixos.default = {

@@ -1,4 +1,4 @@
-_: {
+{self, ...}: {
   flake.modules.homeManager.default = {
     lib,
     config,
@@ -6,12 +6,7 @@ _: {
   }: let
     cfg = config.graphical.emulators;
   in {
-    options.graphical.emulators.ghostty.enable =
-      lib.mkEnableOption "ghostty"
-      // {
-        default = cfg.enable && lib.getName cfg.default == "ghostty";
-        defaultText = lib.literalMD "whether ghostty is the group default";
-      };
+    options.graphical.emulators.ghostty.enable = self.lib.mkProgramEnableOption cfg "ghostty";
 
     config.programs.ghostty = lib.mkIf cfg.ghostty.enable {
       enable = true;

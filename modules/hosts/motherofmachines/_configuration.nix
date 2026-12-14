@@ -14,7 +14,7 @@
     networking.networkmanager.enable = true;
 
     time.timeZone = "Europe/Madrid";
-    i18n.defaultLocale = "es_ES.UTF-8";
+    language = "es";
     console.useXkbConfig = true;
     services.xserver.xkb.layout = "es";
 
