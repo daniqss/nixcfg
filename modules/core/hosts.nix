@@ -57,7 +57,7 @@ in {
               _module.args.hostname = hostname;
             }
             host.module
-            self.modules.nixos.core
+            self.modules.nixos.default
           ];
         });
 

@@ -1,10 +1,10 @@
-# users of a nixos host, each one gets the home-manager module named after it
+# users of a nixos host, each one gets the shared home-manager module and the one named after it
 {
   inputs,
   self,
   ...
 }: {
-  flake.modules.nixos.core = {
+  flake.modules.nixos.default = {
     config,
     lib,
     ...
@@ -31,7 +31,7 @@
 
       nixcfg.users = mkOption {
         default = {};
-        description = "users of this host, home-manager imports `flake.modules.homeManager.<name>` for each";
+        description = "users of this host, home-manager imports `flake.modules.homeManager.default` and `.<name>` for each";
         type = types.attrsOf (types.submodule ({name, ...}: {
           options = {
             admin = mkOption {
@@ -77,7 +77,7 @@
         users =
           cfg.users
           |> lib.mapAttrs (name: user: {
-            imports = user.homeModules ++ [self.modules.homeManager.${name}];
+            imports = user.homeModules ++ [self.modules.homeManager.default self.modules.homeManager.${name}];
           });
       };
     };

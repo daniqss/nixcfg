@@ -1,6 +1,0 @@
-{...}: {
-  imports = [
-    ./quickshell
-    # ./vicinae.nix
-  ];
-}

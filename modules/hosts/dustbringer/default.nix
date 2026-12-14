@@ -6,6 +6,7 @@
     module = {
       imports = [
         ./_home.nix
+        self.modules.homeManager.default
         self.modules.homeManager.daniqss
       ];
 

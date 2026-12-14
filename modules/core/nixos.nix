@@ -1,15 +1,12 @@
-# base every nixos host is built on
+# base every nixos host is built on, features under modules/features add to it
 {
   inputs,
   self,
   lib,
   ...
 }: {
-  flake.modules.nixos.core = {
+  flake.modules.nixos.default = {
     imports = [
-      ../../nixos/profiles/common
-      ../../nixos/profiles/desktop
-      ../../nixos/profiles/server
       inputs.home-manager.nixosModules.home-manager
       inputs.disko.nixosModules.disko
     ];
