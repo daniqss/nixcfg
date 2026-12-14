@@ -1,4 +1,3 @@
-# base every nixos host is built on, features under modules/features add to it
 {
   inputs,
   self,

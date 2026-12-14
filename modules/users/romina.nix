@@ -15,7 +15,6 @@ _: {
         hunspellDicts.es_ES
         vlc
 
-        # ghostty's font
         nerd-fonts.caskaydia-cove
       ];
     };

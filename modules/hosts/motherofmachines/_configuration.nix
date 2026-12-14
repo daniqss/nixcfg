@@ -4,7 +4,6 @@
   ...
 }: {
   config = {
-    # common limine, straight into the default entry
     boot.loader.timeout = 0;
     boot.plymouth.enable = true;
     boot.kernelParams = ["quiet" "splash"];

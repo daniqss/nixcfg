@@ -1,4 +1,3 @@
-# nix itself and the tooling around it, from nixos or from home-manager on a foreign distro
 {inputs, ...}: let
   settings = {
     extra-experimental-features = ["nix-command" "flakes" "pipe-operators"];
@@ -44,7 +43,6 @@ in {
     };
   };
 
-  # what the nixos side provides at system level and the work distro won't
   flake.modules.homeManager.default = {
     pkgs,
     lib,

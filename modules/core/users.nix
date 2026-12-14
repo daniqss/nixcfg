@@ -1,4 +1,3 @@
-# users of a nixos host, each one gets the shared home-manager module and the one named after it
 {self, ...}: {
   flake.modules.nixos.default = {
     config,
@@ -34,11 +33,7 @@
       admin = mkOption {
         type = types.str;
         readOnly = true;
-        default =
-          if admins == []
-          then throw "nixcfg.users needs an admin"
-          else lib.head admins;
-        defaultText = lib.literalMD "the user with `admin = true`";
+        default = lib.head admins;
         description = "the user administering the host";
       };
     };

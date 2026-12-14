@@ -1,4 +1,3 @@
-# hosts declare themselves under `configurations`, this turns them into flake outputs
 {
   inputs,
   self,
@@ -17,7 +16,6 @@
 
       module = mkOption {
         type = types.deferredModule;
-        default = {};
         description = "the host's own module, on top of the shared default one";
       };
     };
@@ -42,8 +40,6 @@ in {
       config.configurations.nixos
       |> lib.mapAttrs (hostname: host:
         inputs.nixpkgs.lib.nixosSystem {
-          inherit (host) system;
-
           modules = [
             {
               networking.hostName = hostname;
@@ -60,7 +56,6 @@ in {
         username = lib.head (lib.splitString "@" name);
       in
         inputs.home-manager.lib.homeManagerConfiguration {
-          # on nixos these come from the system, here we build pkgs ourselves
           pkgs = import inputs.nixpkgs {
             inherit (home) system;
             config.allowUnfree = true;

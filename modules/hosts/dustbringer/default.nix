@@ -9,7 +9,6 @@
         self.modules.homeManager.daniqss
       ];
 
-      # IT picked the username, the config is still daniqss's
       host.isLaptop = true;
       nixcfg.flakeDir = "/home/daniel/personal/nixcfg";
     };

@@ -1,4 +1,3 @@
-# color theme and wallpaper, set on the host and followed by its users unless they pick another one
 _: let
   themes = import ./_themes.nix;
 

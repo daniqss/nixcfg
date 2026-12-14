@@ -1,4 +1,3 @@
-# only terminal stuff for the admin, helix instead of mitos so nothing gets compiled here
 _: {
   terminal.enable = true;
 

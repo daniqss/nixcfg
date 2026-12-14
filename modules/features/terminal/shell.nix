@@ -1,4 +1,3 @@
-# login shell of each user, picked in home-manager and set up system wide by nixos
 _: let
   shells = ["zsh" "nushell"];
 in {

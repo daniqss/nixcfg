@@ -25,7 +25,6 @@ _: {
       nixcfg.flakeDir = lib.mkOption {
         type = lib.types.str;
         default = "${config.home.homeDirectory}/nixcfg";
-        defaultText = lib.literalExpression ''"''${config.home.homeDirectory}/nixcfg"'';
         description = "where this repo is cloned, out of store symlinks point into it";
       };
     };

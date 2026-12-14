@@ -99,7 +99,6 @@ _: {
         };
       };
 
-      # on nixos this lives in the nixos module of ./default.nix
       xdg.portal.config.hyprland = lib.mkIf (!config.platform.isNixOS) {
         default = ["hyprland" "gtk"];
         "org.freedesktop.impl.portal.FileChooser" = ["gnome"];

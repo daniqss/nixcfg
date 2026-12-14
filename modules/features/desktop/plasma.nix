@@ -1,4 +1,3 @@
-# kde plasma with only the everyday apps
 _: {
   flake.modules.nixos.default = {
     pkgs,
@@ -12,7 +11,6 @@ _: {
       services.displayManager.plasma-login-manager.enable = true;
       services.desktopManager.plasma6.enable = true;
 
-      # dolphin, ark, gwenview, okular and spectacle stay
       environment.plasma6.excludePackages = with pkgs.kdePackages; [
         konsole
         kate

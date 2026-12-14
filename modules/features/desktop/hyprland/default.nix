@@ -23,7 +23,6 @@ _: {
         portalPackage = pkgs.xdg-desktop-portal-hyprland;
       };
 
-      # gnome portal for the file chooser, the standalone home-manager equivalent is in ./hypr.nix
       xdg.portal = {
         enable = true;
         config.hyprland = {

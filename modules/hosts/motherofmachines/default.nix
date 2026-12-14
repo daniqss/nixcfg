@@ -1,4 +1,4 @@
-# mother's laptop, plasma and no profiles, daniqss only administers it
+# mother's laptop
 _: {
   configurations.nixos.motherofmachines = {
     system = "x86_64-linux";
