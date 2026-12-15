@@ -4,21 +4,28 @@ _: {
     pkgs,
     lib,
     ...
-  }: {
+  }: let
+    container = config.server.containers.instances.immich;
+    port = 2283;
+    mediaLocation = "/var/lib/immich";
+
+    # same uid inside the container and on the host, owner of the bind mounted data
+    uid = 2283;
+  in {
     options.server.immich.enable = lib.mkEnableOption "enable Immich server";
 
     config = lib.mkIf config.server.immich.enable {
-      server.postgresql.enable = lib.mkDefault true;
-
-      # for immich-admin
       environment.systemPackages = [
         pkgs.immich-cli
-        pkgs.immich
+        (pkgs.writeShellScriptBin "immich-admin" ''
+          exec sudo ${lib.getExe' pkgs.nixos-container "nixos-container"} run immich -- \
+            runuser -u immich -- immich-admin "$@"
+        '')
       ];
 
       # photos.<domain> needs the caddy root ca on the other hosts, see caddy.nix
       server.caddy = let
-        upstream = "http://${config.services.immich.host}:${toString config.services.immich.port}";
+        upstream = "http://${container.localAddress}:${toString port}";
       in {
         proxies.photos = {inherit upstream;};
 
@@ -27,17 +34,28 @@ _: {
         root = lib.mkDefault upstream;
       };
 
-      services.immich = {
-        enable = true;
-        package = pkgs.immich;
-        host = "127.0.0.1";
-        port = 2283;
-        openFirewall = false;
+      # immich with its own postgresql (vectorchord) and redis, see containers.nix
+      server.containers.instances.immich = {
+        id = 1;
+        persist = [mediaLocation];
 
-        accelerationDevices = null;
+        config = {
+          environment.systemPackages = [pkgs.immich];
+
+          services.immich = {
+            enable = true;
+            package = pkgs.immich;
+            host = "0.0.0.0";
+            inherit port mediaLocation;
+            openFirewall = true;
+
+            accelerationDevices = null;
+          };
+
+          users.users.immich.uid = uid;
+          users.groups.immich.gid = uid;
+        };
       };
-
-      users.users.immich.extraGroups = ["video" "render"];
     };
   };
 }

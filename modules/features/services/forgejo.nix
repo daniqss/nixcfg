@@ -5,64 +5,91 @@ _: {
     lib,
     ...
   }: let
-    cfg = config.services.forgejo;
+    container = config.server.containers.instances.forgejo;
     domain = "git.${config.server.caddy.domain}";
+    stateDir = "/var/lib/forgejo";
+    httpPort = 3000;
+
+    # the host sshd already owns port 22, so git over ssh uses forgejo's builtin server
+    # clone urls are ssh://git@${domain}:2222/<owner>/<repo>
+    sshPort = 2222;
+
+    # same uid inside the container and on the host, owner of the bind mounted data
+    uid = 2222;
   in {
     options.server.forgejo.enable = lib.mkEnableOption "enable Forgejo git server";
 
     config = lib.mkIf config.server.forgejo.enable {
-      server.postgresql.enable = lib.mkDefault true;
-
-      server.caddy.proxies.git.upstream = "unix/${cfg.settings.server.HTTP_ADDR}";
+      server.caddy.proxies.git.upstream = "http://${container.localAddress}:${toString httpPort}";
 
       # after the first switch, once caddy is set up (see caddy.nix), create the admin with
       # forgejo-admin user create --admin --username <user> --email <email> --random-password
-      environment.systemPackages = [
+      environment.systemPackages = let
+        cfg = config.containers.forgejo.config.services.forgejo;
+      in [
         (pkgs.writeShellScriptBin "forgejo-admin" ''
-          exec sudo -u ${cfg.user} ${lib.getExe cfg.package} \
+          exec sudo ${lib.getExe' pkgs.nixos-container "nixos-container"} run forgejo -- \
+            runuser -u ${cfg.user} -- ${lib.getExe cfg.package} \
             --work-path ${cfg.stateDir} --config ${cfg.customDir}/conf/app.ini admin "$@"
         '')
       ];
 
-      # git over the system openssh, so clone urls are git@${domain}:<owner>/<repo>
-      # the forgejo module only creates its user when it's named forgejo
-      users.users.git = {
-        home = cfg.stateDir;
-        useDefaultShell = true;
-        group = "git";
-        isSystemUser = true;
-      };
-      users.groups.git = {};
+      # forgejo with its own postgresql, see containers.nix
+      server.containers.instances.forgejo = {
+        id = 2;
+        persist = [stateDir];
+        forwardPorts = [sshPort];
 
-      services.forgejo = {
-        enable = true;
-        user = "git";
-        group = "git";
-
-        database = {
-          type = "postgres";
-          # nixos creates the database only if the db user, db name and forgejo user match
-          user = "git";
-          name = "git";
-        };
-
-        lfs.enable = true;
-
-        settings = {
-          server = {
-            # caddy talks to the socket, so forgejo doesn't listen on any port
-            PROTOCOL = "http+unix";
-            DOMAIN = domain;
-            ROOT_URL = "https://${domain}/";
-            SSH_DOMAIN = domain;
+        config = {
+          # the forgejo module only creates its user when it's named forgejo
+          users.users.git = {
+            inherit uid;
+            home = stateDir;
+            useDefaultShell = true;
+            group = "git";
+            isSystemUser = true;
           };
+          users.groups.git.gid = uid;
 
-          session.COOKIE_SECURE = true;
-          service.DISABLE_REGISTRATION = true;
+          networking.firewall.allowedTCPPorts = [httpPort sshPort];
 
-          actions = {
-            ENABLED = true;
-            DEFAULT_ACTIONS_URL = "github";
+          services.forgejo = {
+            enable = true;
+            user = "git";
+            group = "git";
+            inherit stateDir;
+
+            database = {
+              type = "postgres";
+              # nixos creates the database only if the db user, db name and forgejo user match
+              user = "git";
+              name = "git";
+            };
+
+            lfs.enable = true;
+
+            settings = {
+              server = {
+                PROTOCOL = "http";
+                HTTP_ADDR = "0.0.0.0";
+                HTTP_PORT = httpPort;
+                DOMAIN = domain;
+                ROOT_URL = "https://${domain}/";
+
+                START_SSH_SERVER = true;
+                SSH_DOMAIN = domain;
+                SSH_PORT = sshPort;
+                SSH_LISTEN_PORT = sshPort;
+              };
+
+              session.COOKIE_SECURE = true;
+              service.DISABLE_REGISTRATION = true;
+
+              actions = {
+                ENABLED = true;
+                DEFAULT_ACTIONS_URL = "github";
+              };
+            };
           };
         };
       };
