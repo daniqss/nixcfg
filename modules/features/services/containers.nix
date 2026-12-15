@@ -24,6 +24,13 @@ _: {
     cfg = config.server.containers;
     hostConfig = config;
 
+    # bind mounts of a container, container path to host path
+    mounts = name: c:
+      lib.genAttrs c.persist (path: path)
+      // lib.optionalAttrs config.containers.${name}.config.services.postgresql.enable {
+        "/var/backup/postgresql" = "/var/backup/postgresql/${name}";
+      };
+
     # shared by every container
     common = {config, ...}: {
       # reuse the host pkgs, faster evaluation and same overlays
@@ -33,6 +40,9 @@ _: {
       # the host resolv.conf points to magicdns, unreachable from the private network
       networking.useHostResolvConf = false;
       networking.nameservers = cfg.nameservers;
+
+      # same terminals as the host, for consoles attached with machinectl shell
+      environment.enableAllTerminfo = hostConfig.environment.enableAllTerminfo;
 
       # fixed postgresql version to avoid cluster changes, see ./postgresql.nix
       services.postgresql.package = pkgs.postgresql_17;
@@ -125,16 +135,11 @@ _: {
           forwardPorts = map (port: {hostPort = port;}) c.forwardPorts;
 
           bindMounts =
-            lib.genAttrs c.persist (path: {
-              hostPath = path;
+            mounts name c
+            |> lib.mapAttrs (_: hostPath: {
+              inherit hostPath;
               isReadOnly = false;
-            })
-            // {
-              "/var/backup/postgresql" = {
-                hostPath = "/var/backup/postgresql/${name}";
-                isReadOnly = false;
-              };
-            };
+            });
 
           config.imports = [common c.config];
         });
@@ -145,7 +150,7 @@ _: {
         |> lib.mapAttrs' (name: c:
           lib.nameValuePair "container@${name}" {
             preStart = ''
-              mkdir -p -m 0700 ${lib.escapeShellArgs (c.persist ++ ["/var/backup/postgresql/${name}"])}
+              mkdir -p -m 0700 ${lib.escapeShellArgs (lib.attrValues (mounts name c))}
             '';
           });
 

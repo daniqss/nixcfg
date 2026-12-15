@@ -1,18 +1,7 @@
-{inputs, ...}: {
-  flake.modules.nixos.default = {
-    lib,
-    config,
-    pkgs,
-    ...
-  }: let
-    instances = import ./_instances.nix {inherit pkgs;};
-  in {
-    imports = [inputs.nixcraft.nixosModules.default];
-
-    options.server.minecraft.enable = lib.mkEnableOption "enable minecraft server profile";
-
-    # nixcraft's nixos module reads instance.openFirewall but never declares it,
-    # drop this once upstream does
+{inputs, ...}: let
+  # nixcraft's nixos module reads instance.openFirewall but never declares it,
+  # drop this once upstream does
+  openFirewallFix = {lib, ...}: {
     options.nixcraft.server.instances = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submoduleWith {
         modules = [
@@ -25,29 +14,108 @@
         ];
       });
     };
+  };
+in {
+  flake.modules.nixos.default = {
+    lib,
+    config,
+    pkgs,
+    ...
+  }: let
+    instances = import ./_instances.nix {inherit pkgs;};
+    container = config.server.containers.instances.minecraft;
+
+    # same uid inside the container and on the host, owner of the bind mounted data
+    uid = 25565;
+
+    # the console of each server is a tmux session, see the container config below
+    tmux = name: "${lib.getExe pkgs.tmux} -S /run/nixcraft-${name}/console.sock";
+  in {
+    options.server.minecraft.enable = lib.mkEnableOption "enable minecraft server profile";
 
     config = lib.mkIf config.server.minecraft.enable {
-      # instance dir is /var/lib/nixcraft/server/instances/<slug>, logs with
-      # `journalctl -u nixcraft-server-<slug>`
-      nixcraft = {
-        enable = true;
-
-        server.instances = lib.mapAttrs (_: minecraft: minecraft.server) instances;
-      };
-
       # <slug>.<domain> needs the caddy root ca on the other hosts, see caddy.nix
       server.caddy.proxies =
         instances
         |> lib.mapAttrs' (_: minecraft:
           lib.nameValuePair minecraft.slug {
-            upstream = "http://127.0.0.1:${toString minecraft.port}";
+            upstream = "http://${container.localAddress}:${toString minecraft.port}";
           });
 
-      # nixcraft brings no openFirewall of its own
-      networking.firewall.allowedTCPPorts =
-        instances
-        |> lib.attrValues
-        |> map (minecraft: minecraft.port);
+      # attach to the live server console, detach with ctrl-b d (ctrl-c stops the server)
+      #   minecraft-console [instance]
+      environment.systemPackages = [
+        (pkgs.writeShellScriptBin "minecraft-console" ''
+          instance="''${1:-${lib.head (lib.attrNames instances)}}"
+          case "$instance" in
+            ${lib.concatStringsSep "|" (lib.attrNames instances)}) ;;
+            *) echo "unknown instance $instance, one of: ${toString (lib.attrNames instances)}" >&2; exit 1 ;;
+          esac
+          exec sudo ${lib.getExe' config.systemd.package "machinectl"} shell root@minecraft \
+            ${lib.getExe pkgs.tmux} -S "/run/nixcraft-$instance/console.sock" attach -t "$instance"
+        '')
+      ];
+
+      # every server in one container with nixcraft, see containers.nix
+      server.containers.instances.minecraft = {
+        id = 3;
+        persist = ["/var/lib/nixcraft"];
+
+        # nixcraft brings no openFirewall of its own
+        forwardPorts = instances |> lib.attrValues |> map (minecraft: minecraft.port);
+
+        config = {config, ...}: {
+          imports = [inputs.nixcraft.nixosModules.default openFirewallFix];
+
+          # instance dir is /var/lib/nixcraft/server/instances/<slug>, logs with
+          # `journalctl -M minecraft -u nixcraft-server-<slug>`
+          nixcraft = {
+            enable = true;
+
+            server.instances = lib.mapAttrs (_: minecraft: minecraft.server) instances;
+          };
+
+          users.users.nixcraft.uid = uid;
+          users.groups.nixcraft.gid = uid;
+
+          networking.firewall.allowedTCPPorts = container.forwardPorts;
+
+          # the server runs inside a detached tmux session, so its console can be attached
+          # and detached at will, and its output is piped to the journal
+          systemd.services =
+            instances
+            |> lib.mapAttrs' (name: _: let
+              bin = lib.getExe config.nixcraft.server.instances.${name}.binEntry.finalBin;
+            in
+              lib.nameValuePair "nixcraft-server-${name}" {
+                serviceConfig = {
+                  Type = "forking";
+                  PIDFile = "/run/nixcraft-${name}/tmux.pid";
+                  RuntimeDirectory = "nixcraft-${name}";
+                  RuntimeDirectoryMode = "0750";
+                  TimeoutStopSec = 120;
+
+                  # tmux would run the server through the nologin shell of the nixcraft user
+                  Environment = "SHELL=${pkgs.runtimeShell}";
+
+                  ExecStart = lib.mkForce (pkgs.writeShellScript "nixcraft-server-${name}-start" ''
+                    ${tmux name} new-session -d -s ${name} ${bin}
+                    ${tmux name} pipe-pane -o -t ${name} \
+                      'exec ${lib.getExe' config.systemd.package "systemd-cat"} -t nixcraft-server-${name}'
+                    ${tmux name} display-message -p -t ${name} '#{pid}' > /run/nixcraft-${name}/tmux.pid
+                  '');
+
+                  # save the world and wait for the server to exit, the session closes with it
+                  ExecStop = pkgs.writeShellScript "nixcraft-server-${name}-stop" ''
+                    ${tmux name} send-keys -t ${name} stop Enter 2>/dev/null || exit 0
+                    while ${tmux name} has-session -t ${name} 2>/dev/null; do
+                      sleep 1
+                    done
+                  '';
+                };
+              });
+        };
+      };
     };
   };
 
