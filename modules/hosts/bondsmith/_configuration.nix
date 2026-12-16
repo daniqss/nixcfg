@@ -40,8 +40,6 @@
       minecraft.enable = true;
 
       # TODO: remove once containers-migrate has moved the databases into the containers,
-      # see modules/features/services/postgresql.nix
-      postgresql.enable = true;
     };
     desktop.enable = false;
 
