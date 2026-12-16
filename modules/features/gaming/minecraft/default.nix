@@ -101,15 +101,25 @@ in {
                   PIDFile = "/run/nixcraft-${name}/tmux.pid";
                   RuntimeDirectory = "nixcraft-${name}";
                   RuntimeDirectoryMode = "0750";
+                  # the world save, kept under the stopTimeout of the container (4min) so
+                  # stopping container@minecraft never kills a server mid save
                   TimeoutStopSec = 120;
 
                   # tmux would run the server through the nologin shell of the nixcraft user
                   Environment = "SHELL=${pkgs.runtimeShell}";
 
+                  # pipe-pane is chained to new-session in the same tmux command, so it's attached
+                  # before the server prints anything. the console keeps its colors, the journal
+                  # gets the lines without the ansi sequences nor the \r of the tty
                   ExecStart = lib.mkForce (pkgs.writeShellScript "nixcraft-server-${name}-start" ''
-                    ${tmux name} new-session -d -s ${name} ${bin}
-                    ${tmux name} pipe-pane -o -t ${name} \
-                      'exec ${lib.getExe' config.systemd.package "systemd-cat"} -t nixcraft-server-${name}'
+                    ${tmux name} new-session -d -s ${name} ${bin} \; \
+                      pipe-pane -o -t ${name} ${pkgs.writeShellScript "nixcraft-server-${name}-journal" ''
+                      ${lib.getExe pkgs.gnused} -u \
+                        -e 's/\x1b\[[0-9;?]*[A-Za-z]//g' \
+                        -e 's/\x1b\][^\x07]*\x07//g' \
+                        -e 's/\r//g' \
+                        | exec ${lib.getExe' config.systemd.package "systemd-cat"} -t nixcraft-server-${name}
+                    ''}
                     ${tmux name} display-message -p -t ${name} '#{pid}' > /run/nixcraft-${name}/tmux.pid
                   '');
 
