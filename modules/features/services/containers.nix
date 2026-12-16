@@ -7,7 +7,8 @@
 #   host      10.233.<id>.1  (ve-<name>)
 #   container 10.233.<id>.2  (eth0)
 # caddy on the host reaches the containers at their local address, the containers reach
-# the internet through nat, and forwardPorts exposes extra ports on the host addresses
+# the internet through nat, and forwardPorts exposes extra ports only on forwardInterface
+# (tailscale), see the nat rules below
 #
 # useful commands
 #   sudo nixos-container root-login <name>
@@ -93,7 +94,7 @@ _: {
             forwardPorts = lib.mkOption {
               type = lib.types.listOf lib.types.port;
               default = [];
-              description = "tcp ports of the host addresses forwarded to the same port of the container";
+              description = "tcp ports of the host forwarded to the same port of the container, only from forwardInterface";
             };
 
             # bondsmith is a 4 GB raspberry pi 5 with 4 cores and swap, so every container gets
@@ -147,6 +148,13 @@ _: {
         description = "service containers, by name";
       };
 
+      forwardInterface = lib.mkOption {
+        type = lib.types.str;
+        default = config.services.tailscale.interfaceName;
+        defaultText = lib.literalExpression "config.services.tailscale.interfaceName";
+        description = "only interface whose traffic reaches the forwardPorts, and the one the containers can't open connections to";
+      };
+
       nameservers = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = ["1.1.1.1" "9.9.9.9"];
@@ -163,6 +171,10 @@ _: {
             lib.length ids == lib.length (lib.unique ids);
           message = "server.containers: every container needs a different id";
         }
+        {
+          assertion = !config.networking.nftables.enable;
+          message = "server.containers: the forwardPorts rules are written for the iptables firewall";
+        }
       ];
 
       containers =
@@ -172,8 +184,6 @@ _: {
           privateNetwork = true;
           timeoutStartSec = c.startTimeout;
           inherit (c) hostAddress localAddress;
-
-          forwardPorts = map (port: {hostPort = port;}) c.forwardPorts;
 
           bindMounts =
             mounts name c
@@ -205,9 +215,40 @@ _: {
           });
 
       # outgoing traffic of the containers, eg immich machine learning models
-      networking.nat = {
+      #
+      # forwardPorts don't use nspawn's --port, it dnats the port on every host address (lan
+      # included) before the INPUT firewall ever sees it. these dnat only what comes in through
+      # forwardInterface, and the containers can't open connections into the tailnet, only
+      # answer the forwarded ones
+      # the rules are iptables (iptables-nft on bondsmith), the backend the firewall uses here
+      networking.nat = let
+        ipt = "iptables -w";
+        chain = "nixos-containers-fwd";
+      in {
         enable = true;
         internalInterfaces = ["ve-+"];
+
+        extraCommands = ''
+          ${lib.concatStrings (lib.mapAttrsToList (_: c:
+            lib.concatMapStrings (port: ''
+              ${ipt} -t nat -A nixos-nat-pre -i ${cfg.forwardInterface} -p tcp --dport ${toString port} \
+                -j DNAT --to-destination ${c.localAddress}:${toString port}
+            '')
+            c.forwardPorts)
+          cfg.instances)}
+
+          # mangle runs before tailscale's ts-forward accepts everything going to the tailnet
+          ${ipt} -t mangle -N ${chain}
+          ${ipt} -t mangle -A ${chain} -i ve-+ -o ${cfg.forwardInterface} -m conntrack --ctstate NEW -j DROP
+          ${ipt} -t mangle -A FORWARD -j ${chain}
+        '';
+
+        # also run before extraCommands, so a firewall reload doesn't duplicate the chain
+        extraStopCommands = ''
+          ${ipt} -t mangle -D FORWARD -j ${chain} 2>/dev/null || true
+          ${ipt} -t mangle -F ${chain} 2>/dev/null || true
+          ${ipt} -t mangle -X ${chain} 2>/dev/null || true
+        '';
       };
 
       networking.networkmanager.unmanaged = ["interface-name:ve-*"];
