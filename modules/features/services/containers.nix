@@ -26,9 +26,17 @@ _: {
     hostConfig = config;
 
     # bind mounts of a container, container path to host path
+    #
+    # a container with postgresql keeps its cluster on the host too, so it outlives
+    # `nixos-container destroy` and is easy to find
+    #   /var/lib/postgresql-containers/<name>  live cluster (/var/lib/postgresql inside),
+    #                                          not backed up as is, it changes while copied
+    #   /var/backup/postgresql/<name>          nightly dumps (/var/backup/postgresql inside),
+    #                                          what ./backup.nix sends off the pi
     mounts = name: c:
       lib.genAttrs c.persist (path: path)
       // lib.optionalAttrs config.containers.${name}.config.services.postgresql.enable {
+        "/var/lib/postgresql" = "/var/lib/postgresql-containers/${name}";
         "/var/backup/postgresql" = "/var/backup/postgresql/${name}";
       };
 
