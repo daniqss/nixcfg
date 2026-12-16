@@ -29,27 +29,10 @@ in {
     # so the data needs no chown
     uid = 991;
     gid = 985;
-
-    # the console of each server is a tmux session, see the container config below
-    tmux = name: "${lib.getExe pkgs.tmux} -S /run/nixcraft-${name}/console.sock";
   in {
     options.server.minecraft.enable = lib.mkEnableOption "enable minecraft server profile";
 
     config = lib.mkIf config.server.minecraft.enable {
-      # attach to the live server console, detach with ctrl-b d (ctrl-c stops the server)
-      #   minecraft-console [instance]
-      environment.systemPackages = [
-        (pkgs.writeShellScriptBin "minecraft-console" ''
-          instance="''${1:-${lib.head (lib.attrNames instances)}}"
-          case "$instance" in
-            ${lib.concatStringsSep "|" (lib.attrNames instances)}) ;;
-            *) echo "unknown instance $instance, one of: ${toString (lib.attrNames instances)}" >&2; exit 1 ;;
-          esac
-          exec sudo ${lib.getExe' config.systemd.package "machinectl"} shell root@minecraft \
-            ${lib.getExe pkgs.tmux} -S "/run/nixcraft-$instance/console.sock" attach -t "$instance"
-        '')
-      ];
-
       # every server in one container with nixcraft, see containers.nix
       server.containers.instances.minecraft = {
         id = 3;
@@ -68,7 +51,7 @@ in {
         # nixcraft brings no openFirewall of its own
         forwardPorts = instances |> lib.attrValues |> map (minecraft: minecraft.port);
 
-        config = {config, ...}: {
+        config = {
           imports = [inputs.nixcraft.nixosModules.default openFirewallFix];
 
           # instance dir is /var/lib/nixcraft/server/instances/<slug>, logs with
@@ -84,49 +67,15 @@ in {
 
           networking.firewall.allowedTCPPorts = container.forwardPorts;
 
-          # the server runs inside a detached tmux session, so its console can be attached
-          # and detached at will, and its output is piped to the journal
+          # TODO: an interactive console. nspawn can't attach to a process of a running
+          # container, so it needs something holding the tty (tmux/dtach, dropped on purpose).
+          # revisit once rex (terminal with restorable programs) is on linux.
+          # meanwhile the server saves its world on SIGTERM, given time to do it
           systemd.services =
             instances
-            |> lib.mapAttrs' (name: _: let
-              bin = lib.getExe config.nixcraft.server.instances.${name}.binEntry.finalBin;
-            in
+            |> lib.mapAttrs' (name: _:
               lib.nameValuePair "nixcraft-server-${name}" {
-                serviceConfig = {
-                  Type = "forking";
-                  PIDFile = "/run/nixcraft-${name}/tmux.pid";
-                  RuntimeDirectory = "nixcraft-${name}";
-                  RuntimeDirectoryMode = "0750";
-                  # the world save, kept under the stopTimeout of the container (4min) so
-                  # stopping container@minecraft never kills a server mid save
-                  TimeoutStopSec = 120;
-
-                  # tmux would run the server through the nologin shell of the nixcraft user
-                  Environment = "SHELL=${pkgs.runtimeShell}";
-
-                  # pipe-pane is chained to new-session in the same tmux command, so it's attached
-                  # before the server prints anything. the console keeps its colors, the journal
-                  # gets the lines without the ansi sequences nor the \r of the tty
-                  ExecStart = lib.mkForce (pkgs.writeShellScript "nixcraft-server-${name}-start" ''
-                    ${tmux name} new-session -d -s ${name} ${bin} \; \
-                      pipe-pane -o -t ${name} ${pkgs.writeShellScript "nixcraft-server-${name}-journal" ''
-                      ${lib.getExe pkgs.gnused} -u \
-                        -e 's/\x1b\[[0-9;?]*[A-Za-z]//g' \
-                        -e 's/\x1b\][^\x07]*\x07//g' \
-                        -e 's/\r//g' \
-                        | exec ${lib.getExe' config.systemd.package "systemd-cat"} -t nixcraft-server-${name}
-                    ''}
-                    ${tmux name} display-message -p -t ${name} '#{pid}' > /run/nixcraft-${name}/tmux.pid
-                  '');
-
-                  # save the world and wait for the server to exit, the session closes with it
-                  ExecStop = pkgs.writeShellScript "nixcraft-server-${name}-stop" ''
-                    ${tmux name} send-keys -t ${name} stop Enter 2>/dev/null || exit 0
-                    while ${tmux name} has-session -t ${name} 2>/dev/null; do
-                      sleep 1
-                    done
-                  '';
-                };
+                serviceConfig.TimeoutStopSec = 120;
               });
         };
       };
