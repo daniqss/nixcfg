@@ -96,6 +96,46 @@ _: {
               description = "tcp ports of the host addresses forwarded to the same port of the container";
             };
 
+            # bondsmith is a 4 GB raspberry pi 5 with 4 cores and swap, so every container gets
+            # a hard memory cap and a share of the cpu, the services override them
+            memoryMax = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = "1G";
+              description = "MemoryMax of container@<name>, the kernel kills inside the container past it";
+            };
+
+            memoryHigh = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              example = "768M";
+              description = "MemoryHigh of container@<name>, past it the container is throttled and pushed to swap";
+            };
+
+            cpuWeight = lib.mkOption {
+              type = lib.types.ints.between 1 10000;
+              default = 100;
+              description = "CPUWeight of container@<name>, its share of the cpu when the host is busy";
+            };
+
+            cpuQuota = lib.mkOption {
+              type = lib.types.nullOr lib.types.str;
+              default = null;
+              example = "200%";
+              description = "CPUQuota of container@<name>, 100% per core";
+            };
+
+            startTimeout = lib.mkOption {
+              type = lib.types.str;
+              default = "5min";
+              description = "how long the container may take to boot, the pi starts them all at once";
+            };
+
+            stopTimeout = lib.mkOption {
+              type = lib.types.str;
+              default = "3min";
+              description = "how long the container may take to shut down, longer than its slowest unit";
+            };
+
             config = lib.mkOption {
               type = lib.types.deferredModule;
               default = {};
@@ -130,6 +170,7 @@ _: {
         |> lib.mapAttrs (name: c: {
           autoStart = true;
           privateNetwork = true;
+          timeoutStartSec = c.startTimeout;
           inherit (c) hostAddress localAddress;
 
           forwardPorts = map (port: {hostPort = port;}) c.forwardPorts;
@@ -152,6 +193,15 @@ _: {
             preStart = ''
               mkdir -p -m 0700 ${lib.escapeShellArgs (lib.attrValues (mounts name c))}
             '';
+
+            serviceConfig =
+              {
+                CPUWeight = c.cpuWeight;
+                TimeoutStopSec = c.stopTimeout;
+              }
+              // lib.optionalAttrs (c.memoryMax != null) {MemoryMax = c.memoryMax;}
+              // lib.optionalAttrs (c.memoryHigh != null) {MemoryHigh = c.memoryHigh;}
+              // lib.optionalAttrs (c.cpuQuota != null) {CPUQuota = c.cpuQuota;};
           });
 
       # outgoing traffic of the containers, eg immich machine learning models

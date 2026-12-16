@@ -63,6 +63,12 @@ in {
         id = 3;
         persist = ["/var/lib/nixcraft"];
 
+        # the heaps of every server plus the jvm overhead, and the cpu before immich's jobs
+        memoryMax = "${toString (instances |> lib.attrValues |> map (minecraft: minecraft.server.java.memory or 2048) |> lib.foldl' lib.add 768)}M";
+        cpuWeight = 400;
+        # each server saves its world on stop for up to 2 minutes, see TimeoutStopSec below
+        stopTimeout = "4min";
+
         # nixcraft brings no openFirewall of its own
         forwardPorts = instances |> lib.attrValues |> map (minecraft: minecraft.port);
 

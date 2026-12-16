@@ -41,6 +41,13 @@ _: {
         id = 1;
         persist = [mediaLocation];
 
+        # server, machine learning, postgresql and redis on a 4 GB pi, the background jobs
+        # (thumbnails, ml) shouldn't starve minecraft nor the host
+        memoryMax = "2G";
+        memoryHigh = "1536M";
+        cpuWeight = 50;
+        cpuQuota = "300%";
+
         config = {
           environment.systemPackages = [pkgs.immich];
 
@@ -52,6 +59,14 @@ _: {
             openFirewall = true;
 
             accelerationDevices = null;
+          };
+
+          # the models take most of the memory, past this they get pushed to swap
+          # rather than the whole container being oom killed
+          systemd.services.immich-machine-learning.serviceConfig = {
+            MemoryHigh = "1G";
+            MemoryMax = "1536M";
+            CPUWeight = 20;
           };
 
           users.users.immich.uid = uid;
