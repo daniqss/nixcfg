@@ -41,14 +41,21 @@ _: {
       };
 
     # shared by every container
-    common = {config, ...}: {
+    common = c: {config, ...}: {
       # reuse the host pkgs, faster evaluation and same overlays
       nixpkgs.pkgs = pkgs;
       system.stateVersion = hostConfig.system.stateVersion;
 
-      # the host resolv.conf points to magicdns, unreachable from the private network
+      # the host resolv.conf points to magicdns, unreachable from the private network,
+      # so they ask the blocky of the host at their side of the veth (see dns.nix),
+      # or public resolvers where there's no blocky
       networking.useHostResolvConf = false;
-      networking.nameservers = cfg.nameservers;
+      networking.nameservers =
+        if cfg.nameservers != null
+        then cfg.nameservers
+        else if hostConfig.services.blocky.enable
+        then [c.hostAddress]
+        else ["1.1.1.1" "9.9.9.9"];
 
       # same terminals as the host, for consoles attached with machinectl shell
       environment.enableAllTerminfo = hostConfig.environment.enableAllTerminfo;
@@ -164,9 +171,9 @@ _: {
       };
 
       nameservers = lib.mkOption {
-        type = lib.types.listOf lib.types.str;
-        default = ["1.1.1.1" "9.9.9.9"];
-        description = "dns servers used inside the containers";
+        type = lib.types.nullOr (lib.types.listOf lib.types.str);
+        default = null;
+        description = "dns servers used inside the containers, null for the blocky of the host at the host address of each container, or public resolvers without blocky";
       };
     };
 
@@ -200,7 +207,7 @@ _: {
               isReadOnly = false;
             });
 
-          config.imports = [common c.config];
+          config.imports = [(common c) c.config];
         });
 
       # nspawn refuses to bind mount missing directories
@@ -208,6 +215,10 @@ _: {
         cfg.instances
         |> lib.mapAttrs' (name: c:
           lib.nameValuePair "container@${name}" {
+            # their dns server, see common
+            wants = lib.optional config.services.blocky.enable "blocky.service";
+            after = lib.optional config.services.blocky.enable "blocky.service";
+
             preStart = ''
               mkdir -p -m 0700 ${lib.escapeShellArgs (lib.attrValues (mounts name c))}
             '';
