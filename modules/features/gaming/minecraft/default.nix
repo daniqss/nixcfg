@@ -36,14 +36,6 @@ in {
     options.server.minecraft.enable = lib.mkEnableOption "enable minecraft server profile";
 
     config = lib.mkIf config.server.minecraft.enable {
-      # <slug>.<domain> needs the caddy root ca on the other hosts, see caddy.nix
-      server.caddy.proxies =
-        instances
-        |> lib.mapAttrs' (_: minecraft:
-          lib.nameValuePair minecraft.slug {
-            upstream = "http://${container.localAddress}:${toString minecraft.port}";
-          });
-
       # attach to the live server console, detach with ctrl-b d (ctrl-c stops the server)
       #   minecraft-console [instance]
       environment.systemPackages = [
@@ -62,6 +54,10 @@ in {
       server.containers.instances.minecraft = {
         id = 3;
         persist = ["/var/lib/nixcraft"];
+
+        # players join at <slug>.<domain>:<port>, plain minecraft protocol with no vhost,
+        # the name only has to resolve on the tailnet hosts
+        subdomains = instances |> lib.attrValues |> map (minecraft: minecraft.slug);
 
         # the heaps of every server plus the jvm overhead, and the cpu before immich's jobs
         memoryMax = "${toString (instances |> lib.attrValues |> map (minecraft: minecraft.server.java.memory or 2048) |> lib.foldl' lib.add 768)}M";

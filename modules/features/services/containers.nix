@@ -44,7 +44,8 @@ _: {
     common = c: {config, ...}: {
       # reuse the host pkgs, faster evaluation and same overlays
       nixpkgs.pkgs = pkgs;
-      system.stateVersion = hostConfig.system.stateVersion;
+      # the release the containers were first created with, the host follows its own release
+      system.stateVersion = "26.11";
 
       # the host resolv.conf points to magicdns, unreachable from the private network,
       # so they ask the blocky of the host at their side of the veth (see dns.nix),
@@ -60,7 +61,7 @@ _: {
       # same terminals as the host, for consoles attached with machinectl shell
       environment.enableAllTerminfo = hostConfig.environment.enableAllTerminfo;
 
-      # fixed postgresql version to avoid cluster changes, see ./postgresql.nix
+      # fixed postgresql version, a new major needs a dump and restore of every cluster
       services.postgresql.package = pkgs.postgresql_17;
 
       # bind mounted from /var/backup/postgresql/<name> on the host
@@ -104,6 +105,33 @@ _: {
               default = [];
               example = ["/var/lib/${name}"];
               description = "host directories bind mounted read-write at the same path inside the container";
+            };
+
+            # https services, caddy on the host terminates tls and forwards to the container
+            ingress = lib.mkOption {
+              type = lib.types.attrsOf (lib.types.submodule {
+                options = {
+                  port = lib.mkOption {
+                    type = lib.types.port;
+                    description = "http port of the container";
+                  };
+
+                  root = lib.mkOption {
+                    type = lib.types.bool;
+                    default = false;
+                    description = "also serve it at the bare domain, with the tailscale certificate";
+                  };
+                };
+              });
+              default = {};
+              example = {photos.port = 2283;};
+              description = "served at <subdomain>.<caddy domain>, see caddy.nix";
+            };
+
+            subdomains = lib.mkOption {
+              type = lib.types.listOf lib.types.str;
+              default = [];
+              description = "names resolved to the server on the tailnet hosts without a caddy vhost, eg to reach forwardPorts";
             };
 
             forwardPorts = lib.mkOption {
@@ -187,10 +215,35 @@ _: {
           message = "server.containers: every container needs a different id";
         }
         {
+          assertion = let
+            subdomains = lib.concatMap (c: lib.attrNames c.ingress) (lib.attrValues cfg.instances);
+          in
+            lib.length subdomains == lib.length (lib.unique subdomains);
+          message = "server.containers: an ingress subdomain is used by two containers";
+        }
+        {
           assertion = !config.networking.nftables.enable;
           message = "server.containers: the forwardPorts rules are written for the iptables firewall";
         }
       ];
+
+      server.caddy = let
+        ingresses =
+          cfg.instances
+          |> lib.mapAttrsToList (_: c:
+            lib.mapAttrsToList (subdomain: i: {
+              inherit subdomain;
+              inherit (i) root;
+              upstream = "http://${c.localAddress}:${toString i.port}";
+            })
+            c.ingress)
+          |> lib.concatLists;
+        roots = lib.filter (i: i.root) ingresses;
+      in {
+        proxies = lib.listToAttrs (map (i: lib.nameValuePair i.subdomain {inherit (i) upstream;}) ingresses);
+        root = lib.mkIf (roots != []) (lib.mkDefault (lib.head roots).upstream);
+        subdomains = lib.concatMap (c: c.subdomains) (lib.attrValues cfg.instances);
+      };
 
       containers =
         cfg.instances

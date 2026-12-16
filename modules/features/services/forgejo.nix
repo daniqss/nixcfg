@@ -5,7 +5,6 @@ _: {
     lib,
     ...
   }: let
-    container = config.server.containers.instances.forgejo;
     domain = "git.${config.server.caddy.domain}";
     stateDir = "/var/lib/forgejo";
     httpPort = 3000;
@@ -22,8 +21,6 @@ _: {
     options.server.forgejo.enable = lib.mkEnableOption "enable Forgejo git server";
 
     config = lib.mkIf config.server.forgejo.enable {
-      server.caddy.proxies.git.upstream = "http://${container.localAddress}:${toString httpPort}";
-
       # after the first switch, once caddy is set up (see caddy.nix), create the admin with
       # forgejo-admin user create --admin --username <user> --email <email> --random-password
       environment.systemPackages = let
@@ -40,6 +37,7 @@ _: {
       server.containers.instances.forgejo = {
         id = 2;
         persist = [stateDir];
+        ingress.git.port = httpPort;
         forwardPorts = [sshPort];
 
         config = {
@@ -47,7 +45,6 @@ _: {
           users.users.git = {
             inherit uid;
             home = stateDir;
-            useDefaultShell = true;
             group = "git";
             isSystemUser = true;
           };

@@ -5,7 +5,6 @@ _: {
     lib,
     ...
   }: let
-    container = config.server.containers.instances.immich;
     port = 2283;
     mediaLocation = "/var/lib/immich";
 
@@ -25,21 +24,18 @@ _: {
         '')
       ];
 
-      # photos.<domain> needs the caddy root ca on the other hosts, see caddy.nix
-      server.caddy = let
-        upstream = "http://${container.localAddress}:${toString port}";
-      in {
-        proxies.photos = {inherit upstream;};
-
-        # the phone can't resolve nor trust photos.<domain>,
-        # so the immich app uses the bare domain with the tailscale certificate
-        root = lib.mkDefault upstream;
-      };
-
       # immich with its own postgresql (vectorchord) and redis, see containers.nix
       server.containers.instances.immich = {
         id = 1;
         persist = [mediaLocation];
+
+        # photos.<domain> needs the caddy root ca on the other hosts, see caddy.nix
+        # the phone can't resolve nor trust photos.<domain>,
+        # so the immich app uses the bare domain with the tailscale certificate
+        ingress.photos = {
+          inherit port;
+          root = true;
+        };
 
         # server, machine learning, postgresql and redis on a 4 GB pi, the background jobs
         # (thumbnails, ml) shouldn't starve minecraft nor the host
@@ -58,7 +54,9 @@ _: {
             inherit port mediaLocation;
             openFirewall = true;
 
-            accelerationDevices = null;
+            # no /dev/dri in the container, the experimental vulkan ml of
+            # feat/hardware-accelerated-immich-ml needs it bound in (allowedDevices + bindMounts)
+            accelerationDevices = [];
           };
 
           # the models take most of the memory, past this they get pushed to swap
