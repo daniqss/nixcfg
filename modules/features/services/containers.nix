@@ -272,8 +272,15 @@ _: {
             wants = lib.optional config.services.blocky.enable "blocky.service";
             after = lib.optional config.services.blocky.enable "blocky.service";
 
+            # only new directories get 0700, existing ones keep their mode
             preStart = ''
-              mkdir -p -m 0700 ${lib.escapeShellArgs (lib.attrValues (mounts name c))}
+              dirs=(${lib.escapeShellArgs (lib.attrValues (mounts name c))})
+              for dir in "''${dirs[@]}"; do
+                if [ ! -d "$dir" ]; then
+                  mkdir -p "$(dirname "$dir")"
+                  mkdir -m 0700 "$dir"
+                fi
+              done
             '';
 
             serviceConfig =
