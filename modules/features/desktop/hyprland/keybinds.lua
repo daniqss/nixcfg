@@ -55,12 +55,13 @@ function default_app(workspace)
     [1] = "code",
     [2] = "firefox",
     [3] = emulator,
-    [4] = "chromium",
+    -- default terminal running the default editor in the worknotes dir
+    [4] = emulator .. " --working-directory=$HOME/personal/worknotes -e " .. editor,
     [5] = "nautilus",
     [6] = "slack",
     [7] = "calculator",
     [8] = "spotify",
-    [9] = "google-chrome",
+    [9] = "chromium",
   }
 
   local apps = work_enabled and work_apps or personal_apps

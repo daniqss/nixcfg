@@ -33,6 +33,7 @@ _: {
       kb_layout = "${cfg.layoutsToDesktopConfig cfg.layouts}"
       kb_variant = "${cfg.variantsToDesktopConfig cfg.layouts}"
       emulator = "${lib.getExe config.graphical.emulators.default}"
+      editor = "${config.dev.editors.default}"
       screenshotDir = "${config.home.homeDirectory}/Pictures/screenshots"
       gnomePortal = "${gnomePortal}"
 
