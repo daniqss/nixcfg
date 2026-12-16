@@ -9,8 +9,10 @@ _: {
     port = 2283;
     mediaLocation = "/var/lib/immich";
 
-    # same uid inside the container and on the host, owner of the bind mounted data
-    uid = 2283;
+    # the ids immich already had on the host (bondsmith), owners of the bind mounted data,
+    # so the data needs no chown
+    uid = 994;
+    gid = 989;
   in {
     options.server.immich.enable = lib.mkEnableOption "enable Immich server";
 
@@ -53,7 +55,7 @@ _: {
           };
 
           users.users.immich.uid = uid;
-          users.groups.immich.gid = uid;
+          users.groups.immich = {inherit gid;};
         };
       };
     };

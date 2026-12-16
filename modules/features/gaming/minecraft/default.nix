@@ -25,8 +25,10 @@ in {
     instances = import ./_instances.nix {inherit pkgs;};
     container = config.server.containers.instances.minecraft;
 
-    # same uid inside the container and on the host, owner of the bind mounted data
-    uid = 25565;
+    # the ids nixcraft already had on the host (bondsmith), owners of the bind mounted data,
+    # so the data needs no chown
+    uid = 991;
+    gid = 985;
 
     # the console of each server is a tmux session, see the container config below
     tmux = name: "${lib.getExe pkgs.tmux} -S /run/nixcraft-${name}/console.sock";
@@ -76,7 +78,7 @@ in {
           };
 
           users.users.nixcraft.uid = uid;
-          users.groups.nixcraft.gid = uid;
+          users.groups.nixcraft = {inherit gid;};
 
           networking.firewall.allowedTCPPorts = container.forwardPorts;
 

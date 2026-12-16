@@ -14,8 +14,10 @@ _: {
     # clone urls are ssh://git@${domain}:2222/<owner>/<repo>
     sshPort = 2222;
 
-    # same uid inside the container and on the host, owner of the bind mounted data
-    uid = 2222;
+    # the ids git already had on the host (bondsmith), owners of the bind mounted data,
+    # so the data needs no chown
+    uid = 990;
+    gid = 984;
   in {
     options.server.forgejo.enable = lib.mkEnableOption "enable Forgejo git server";
 
@@ -49,7 +51,7 @@ _: {
             group = "git";
             isSystemUser = true;
           };
-          users.groups.git.gid = uid;
+          users.groups.git = {inherit gid;};
 
           networking.firewall.allowedTCPPorts = [httpPort sshPort];
 
