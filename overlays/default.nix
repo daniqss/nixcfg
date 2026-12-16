@@ -27,6 +27,9 @@
             doCheck = false;
           };
         })
+        (pyfinal: _: {
+          onnxruntime-ep-webgpu = pyfinal.callPackage ../pkgs/onnxruntime-ep-webgpu {};
+        })
       ];
 
     # some icons clip with #SVGID_1_ but never define it, browsers ignore it but qtsvg renders them broken

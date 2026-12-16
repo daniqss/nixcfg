@@ -30,8 +30,8 @@
         inherit hostname;
         inherit (caddy) address;
         domains =
-          caddy.proxies
-          |> lib.attrNames
+          lib.attrNames caddy.proxies
+          ++ caddy.subdomains
           |> map (service: "${service}.${caddy.domain}");
         ca = lib.optional (builtins.pathExists ca) ca;
       });

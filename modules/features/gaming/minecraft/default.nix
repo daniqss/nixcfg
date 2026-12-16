@@ -1,18 +1,7 @@
-{inputs, ...}: {
-  flake.modules.nixos.default = {
-    lib,
-    config,
-    pkgs,
-    ...
-  }: let
-    instances = import ./_instances.nix {inherit pkgs;};
-  in {
-    imports = [inputs.nixcraft.nixosModules.default];
-
-    options.server.minecraft.enable = lib.mkEnableOption "enable minecraft server profile";
-
-    # nixcraft's nixos module reads instance.openFirewall but never declares it,
-    # drop this once upstream does
+{inputs, ...}: let
+  # nixcraft's nixos module reads instance.openFirewall but never declares it,
+  # drop this once upstream does
+  openFirewallFix = {lib, ...}: {
     options.nixcraft.server.instances = lib.mkOption {
       type = lib.types.attrsOf (lib.types.submoduleWith {
         modules = [
@@ -25,29 +14,71 @@
         ];
       });
     };
+  };
+in {
+  flake.modules.nixos.default = {
+    lib,
+    config,
+    pkgs,
+    ...
+  }: let
+    instances = import ./_instances.nix {inherit pkgs;};
+    container = config.server.containers.instances.minecraft;
+
+    # the ids nixcraft already had on the host (bondsmith), owners of the bind mounted data,
+    # so the data needs no chown
+    uid = 991;
+    gid = 985;
+  in {
+    options.server.minecraft.enable = lib.mkEnableOption "enable minecraft server profile";
 
     config = lib.mkIf config.server.minecraft.enable {
-      # instance dir is /var/lib/nixcraft/server/instances/<slug>, logs with
-      # `journalctl -u nixcraft-server-<slug>`
-      nixcraft = {
-        enable = true;
+      # every server in one container with nixcraft, see containers.nix
+      server.containers.instances.minecraft = {
+        id = 3;
+        persist = ["/var/lib/nixcraft"];
 
-        server.instances = lib.mapAttrs (_: minecraft: minecraft.server) instances;
+        # players join at <slug>.<domain>:<port>, plain minecraft protocol with no vhost,
+        # the name only has to resolve on the tailnet hosts
+        subdomains = instances |> lib.attrValues |> map (minecraft: minecraft.slug);
+
+        # the heaps of every server plus the jvm overhead, and the cpu before immich's jobs
+        memoryMax = "${toString (instances |> lib.attrValues |> map (minecraft: minecraft.server.java.memory or 2048) |> lib.foldl' lib.add 768)}M";
+        cpuWeight = 400;
+        # each server saves its world on stop for up to 2 minutes, see TimeoutStopSec below
+        stopTimeout = "4min";
+
+        # nixcraft brings no openFirewall of its own
+        forwardPorts = instances |> lib.attrValues |> map (minecraft: minecraft.port);
+
+        config = {
+          imports = [inputs.nixcraft.nixosModules.default openFirewallFix];
+
+          # instance dir is /var/lib/nixcraft/server/instances/<slug>, logs with
+          # `journalctl -M minecraft -u nixcraft-server-<slug>`
+          nixcraft = {
+            enable = true;
+
+            server.instances = lib.mapAttrs (_: minecraft: minecraft.server) instances;
+          };
+
+          users.users.nixcraft.uid = uid;
+          users.groups.nixcraft = {inherit gid;};
+
+          networking.firewall.allowedTCPPorts = container.forwardPorts;
+
+          # TODO: an interactive console. nspawn can't attach to a process of a running
+          # container, so it needs something holding the tty (tmux/dtach, dropped on purpose).
+          # revisit once rex (terminal with restorable programs) is on linux.
+          # meanwhile the server saves its world on SIGTERM, given time to do it
+          systemd.services =
+            instances
+            |> lib.mapAttrs' (name: _:
+              lib.nameValuePair "nixcraft-server-${name}" {
+                serviceConfig.TimeoutStopSec = 120;
+              });
+        };
       };
-
-      # <slug>.<domain> needs the caddy root ca on the other hosts, see caddy.nix
-      server.caddy.proxies =
-        instances
-        |> lib.mapAttrs' (_: minecraft:
-          lib.nameValuePair minecraft.slug {
-            upstream = "http://127.0.0.1:${toString minecraft.port}";
-          });
-
-      # nixcraft brings no openFirewall of its own
-      networking.firewall.allowedTCPPorts =
-        instances
-        |> lib.attrValues
-        |> map (minecraft: minecraft.port);
     };
   };
 

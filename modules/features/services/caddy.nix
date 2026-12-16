@@ -45,6 +45,12 @@ _: {
         default = {};
         description = "services reverse proxied at <name>.<domain>";
       };
+
+      subdomains = lib.mkOption {
+        type = lib.types.listOf lib.types.str;
+        default = [];
+        description = "other <name>.<domain> the tailnet hosts resolve to address, without a vhost";
+      };
     };
 
     config = lib.mkIf cfg.enable {

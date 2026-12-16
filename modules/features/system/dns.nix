@@ -92,7 +92,14 @@
       services.blocky = {
         enable = true;
         settings = {
-          ports.dns = "${cfg.server.address}:53";
+          # the tailnet, and the service containers at their side of the veth, see
+          # ../services/containers.nix. ip_nonlocal_bind below lets it bind the veth
+          # addresses before the containers are up
+          ports.dns =
+            [cfg.server.address]
+            ++ lib.mapAttrsToList (_: c: c.hostAddress) config.server.containers.instances
+            |> map (address: "${address}:53")
+            |> lib.concatStringsSep ",";
 
           upstreams.groups.default = [
             "https://1.1.1.1/dns-query"
@@ -126,10 +133,17 @@
       boot.kernel.sysctl."net.ipv4.ip_nonlocal_bind" = 1;
       systemd.services.blocky.after = ["tailscaled.service"];
 
-      networking.firewall.interfaces.${config.services.tailscale.interfaceName} = {
-        allowedTCPPorts = [53];
-        allowedUDPPorts = [53];
-      };
+      networking.firewall.interfaces = let
+        dns = {
+          allowedTCPPorts = [53];
+          allowedUDPPorts = [53];
+        };
+      in
+        {${config.services.tailscale.interfaceName} = dns;}
+        // lib.optionalAttrs (config.server.containers.instances != {}) {
+          # iptables wildcard, every container veth
+          "ve-+" = dns;
+        };
     };
   };
 }

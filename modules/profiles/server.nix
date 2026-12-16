@@ -12,6 +12,7 @@ _: {
       server.minecraft.enable = lib.mkDefault true;
       server.terminfo.enable = lib.mkDefault true;
       server.caddy.enable = lib.mkDefault true;
+      server.backup.enable = lib.mkDefault true;
     };
   };
 }
