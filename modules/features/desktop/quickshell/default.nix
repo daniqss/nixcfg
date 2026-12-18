@@ -61,10 +61,16 @@ _: {
           else config.lib.file.mkOutOfStoreSymlink liveDir;
       };
 
+      # TODO: all config should be provided by nix options translated at eval in a settings.json
+      # that mandra will watch
       systemd.user.services.quickshell = {
-        # emoji list for the emoji menu
-        Service.Environment = [
+        Service.Environment = let
+          windows = config.graphical.desktops.windows;
+        in [
           "QS_EMOJI_DATA=${pkgs.unicode-emoji}/share/unicode/emoji/emoji-test.txt"
+          "QS_WINDOW_GAPS=${toString windows.gaps}"
+          "QS_WINDOW_BORDER=${toString windows.border}"
+          "QS_WINDOW_ROUNDING=${toString windows.rounding}"
         ];
 
         # restart the service if the config changes

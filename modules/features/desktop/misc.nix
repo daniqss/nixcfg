@@ -48,6 +48,7 @@ _: {
           iio-oscilloscope
           tio
           slack
+          inspectrum
         ]))
       ];
     };

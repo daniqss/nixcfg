@@ -47,14 +47,6 @@ Scope {
   Variants {
     model: Quickshell.screens
 
-    BarCorners {
-      reveal: barReveal
-    }
-  }
-
-  Variants {
-    model: Quickshell.screens
-
     PanelWindow {
       id: panel
 
@@ -62,7 +54,7 @@ Scope {
 
       color: "transparent"
       // extra room on the right for the inverted corners, which must not reserve space
-      implicitWidth: Sizes.bar.width + Sizes.window.rounding
+      implicitWidth: Sizes.bar.width + Sizes.window.barCorner
       // follows the slide so the windows reflow along with the bar
       exclusiveZone: Math.round(Sizes.bar.width * barReveal.progress)
       screen: modelData
@@ -113,7 +105,7 @@ Scope {
             id: outline
 
             readonly property real edge: Sizes.bar.width - Sizes.border / 2
-            readonly property real r: Sizes.window.rounding
+            readonly property real r: Sizes.window.barCorner
             readonly property real out: Sizes.border
             readonly property real h: panel.height
 

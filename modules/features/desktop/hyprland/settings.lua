@@ -21,9 +21,9 @@ end)
 
 hl.config({
   general = {
-    gaps_in = 3,
-    gaps_out = 3,
-    border_size = 2,
+    gaps_in = window_gaps,
+    gaps_out = window_gaps,
+    border_size = window_border,
 
     col = {
       active_border = { colors = { primary, secondary, tertiary }, angle = 10 },
@@ -43,7 +43,7 @@ hl.config({
   },
 
   decoration = {
-    rounding = 10,
+    rounding = window_rounding,
     rounding_power = 2,
 
     blur = {

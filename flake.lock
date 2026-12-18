@@ -150,15 +150,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1797196931,
-        "narHash": "sha256-+m/7skZPKczALOyAj73tWyviSb6UIR5loCw1EQ4j2+E=",
+        "lastModified": 1796496351,
+        "narHash": "sha256-y4U1ctWcIDrqzS3l7+vVDhI9v43vfFJmuDMcBjJaVxQ=",
         "owner": "mitos-editor",
         "repo": "mitos",
-        "rev": "fc68fdad51ecdf10ffb0a91b08cfbc8352b5507c",
+        "rev": "e6fb2ee7903b72d3b2a07cf4f621a3adf737c6c4",
         "type": "github"
       },
       "original": {
         "owner": "mitos-editor",
+        "ref": "stable",
         "repo": "mitos",
         "type": "github"
       }
