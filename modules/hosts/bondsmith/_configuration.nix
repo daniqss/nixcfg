@@ -38,11 +38,8 @@
       # tailscale ip, the other machines resolve <service>.bondsmith.tailb76493.ts.net to it
       caddy.address = "100.77.11.37";
       minecraft.enable = true;
-
-      # TODO: remove once containers-migrate has moved the databases into the containers,
-      # see modules/features/services/postgresql.nix
-      postgresql.enable = true;
     };
+
     desktop.enable = false;
 
     boot.kernelParams = [
