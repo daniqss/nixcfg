@@ -12,12 +12,9 @@
     content = {
       type = "filesystem";
       format = "vfat";
-      # mountpoint = "/boot/firmware";
+
       mountOptions = [
         "noatime"
-        "noauto"
-        "x-systemd.automount"
-        "x-systemd.idle-timeout=1min"
       ];
     };
   };
@@ -37,9 +34,6 @@
       # mountpoint = "/boot";
       mountOptions = [
         "noatime"
-        "noauto"
-        "x-systemd.automount"
-        "x-systemd.idle-timeout=1min"
         "umask=0077"
       ];
     };
