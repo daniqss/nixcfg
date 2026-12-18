@@ -71,23 +71,5 @@ in {
       simulation-distance = 10;
     };
     client.java.memory = 8192;
-
-    client.files = {
-      "shaderpacks/complementary-reimagined.zip".source = pkgs.fetchurl {
-        name = "complementary-reimagined.zip";
-        url = "https://cdn.modrinth.com/data/HVnmMxH1/versions/fokAwHpM/ComplementaryReimagined_r5.10.1.zip";
-        hash = "sha512-DdhksF52grcyERH/zmZ7dZm/YfjpmlN5Cl/WkRzRaAnkuPOBtdazFukw4U6vr+Hri25pqZxRRZ+TEHjtsiQyHg==";
-      };
-
-      # merged at launch so the settings iris writes from its menu survive
-      "config/iris.properties" = {
-        method = "merge";
-        type = "properties";
-        value = {
-          enableShaders = true;
-          shaderPack = "complementary-reimagined.zip";
-        };
-      };
-    };
   };
 }

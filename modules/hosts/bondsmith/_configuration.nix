@@ -25,14 +25,7 @@
     };
     server = {
       enable = true;
-      immich = {
-        enable = true;
-        # experimental: immich ml on the videocore vii through webgpu -> dawn -> vulkan (v3dv)
-        ml.webgpu = {
-          enable = true;
-          vulkanIcd = "/run/opengl-driver/share/vulkan/icd.d/broadcom_icd.aarch64.json";
-        };
-      };
+      immich.enable = true;
       forgejo.enable = true;
 
       # tailscale ip, the other machines resolve <service>.bondsmith.tailb76493.ts.net to it

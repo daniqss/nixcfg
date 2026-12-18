@@ -107,9 +107,10 @@ in
 
         files = lib.optionalAttrs (shaderPack != null) {
           "shaderpacks/${shaderPack.name}".source = shaderPack;
-          # copied, not symlinked, because iris rewrites it on every apply
+          # merged at launch, not symlinked, because iris rewrites it on every apply
+          # and the settings it writes from its menu should survive
           "config/iris.properties" = {
-            method = "copy";
+            method = "merge";
             type = "properties";
             value = {
               enableShaders = true;

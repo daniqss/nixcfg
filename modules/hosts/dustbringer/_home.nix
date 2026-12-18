@@ -35,7 +35,6 @@
     # editors.nvim.enable = false;
   };
 
-  # for now, until more testing
   graphical = {
     enable = true;
 

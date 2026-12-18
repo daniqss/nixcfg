@@ -22,17 +22,37 @@ in {
     pkgs,
     ...
   }: let
-    instances = import ./_instances.nix {inherit pkgs;};
+    cfg = config.server.minecraft;
+    all = import ./_instances.nix {inherit pkgs;};
+    instances = lib.getAttrs cfg.instances all;
     container = config.server.containers.instances.minecraft;
 
-    # the ids nixcraft already had on the host (bondsmith), owners of the bind mounted data,
-    # so the data needs no chown
+    # the ids nixcraft already had on the host (bondsmith),
+    # owners of the bind mounted data, so the data needs no chown
     uid = 991;
     gid = 985;
   in {
-    options.server.minecraft.enable = lib.mkEnableOption "enable minecraft server profile";
+    options.server.minecraft = {
+      enable = lib.mkEnableOption "enable minecraft server profile";
 
-    config = lib.mkIf config.server.minecraft.enable {
+      instances = lib.mkOption {
+        type = lib.types.listOf (lib.types.enum (lib.attrNames all));
+        default = lib.attrNames all;
+        example = ["ferreiros"];
+        description = "instances from _instances.nix this host serves";
+      };
+    };
+
+    config = lib.mkIf cfg.enable {
+      assertions = let
+        ports = instances |> lib.attrValues |> map (minecraft: minecraft.port);
+      in [
+        {
+          assertion = lib.length ports == lib.length (lib.unique ports);
+          message = "server.minecraft.instances: ${toString cfg.instances} share a port, give each its own in _instances.nix";
+        }
+      ];
+
       # every server in one container with nixcraft, see containers.nix
       server.containers.instances.minecraft = {
         id = 3;
@@ -67,10 +87,7 @@ in {
 
           networking.firewall.allowedTCPPorts = container.forwardPorts;
 
-          # TODO: an interactive console. nspawn can't attach to a process of a running
-          # container, so it needs something holding the tty (tmux/dtach, dropped on purpose).
-          # revisit once rex (terminal with restorable programs) is on linux.
-          # meanwhile the server saves its world on SIGTERM, given time to do it
+          # TODO: use rex when finally configured
           systemd.services =
             instances
             |> lib.mapAttrs' (name: _:
@@ -90,6 +107,7 @@ in {
   }: let
     inherit (lib) mkIf mkEnableOption mkOption types;
     cfg = config.graphical.gaming.minecraft;
+    all = import ./_instances.nix {inherit pkgs;};
 
     # nixcraft only prints the microsoft device code to stderr,
     # so the game is opened in a terminal only when the cached session can't be refreshed silently
@@ -109,6 +127,13 @@ in {
 
     options.graphical.gaming.minecraft = {
       enable = mkEnableOption "enable declarative minecraft client";
+
+      instances = mkOption {
+        type = types.listOf (types.enum (lib.attrNames all));
+        default = lib.attrNames all;
+        example = ["ferreiros"];
+        description = "instances from _instances.nix installed on this host";
+      };
 
       lowEnd = mkOption {
         type = types.bool;
@@ -208,7 +233,7 @@ in {
           };
 
           instances =
-            import ./_instances.nix {inherit pkgs;}
+            lib.getAttrs cfg.instances all
             |> lib.mapAttrs (name: minecraft:
               lib.recursiveUpdate minecraft.client {
                 desktopEntry.extraConfig.exec = "${launcher name}";
