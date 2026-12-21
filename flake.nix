@@ -37,6 +37,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # no nixpkgs follows, the cachix cache only hits with its own pin
+    rex-rune.url = "github:shuv1337/rex-rune";
+
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/develop";
 
     treefmt-nix.url = "github:numtide/treefmt-nix";
