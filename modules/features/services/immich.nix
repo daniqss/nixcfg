@@ -7,22 +7,15 @@ _: {
   }: let
     port = 2283;
     mediaLocation = "/var/lib/immich";
-
-    # the ids immich already had on the host (bondsmith), owners of the bind mounted data,
-    # so the data needs no chown
-    uid = 994;
-    gid = 989;
   in {
-    options.server.immich = {
-      enable = lib.mkEnableOption "enable Immich server";
-    };
+    options.server.immich.enable = lib.mkEnableOption "enable Immich server";
 
     config = lib.mkIf config.server.immich.enable {
       environment.systemPackages = [
         pkgs.immich-cli
         (pkgs.writeShellScriptBin "immich-admin" ''
           exec sudo ${lib.getExe' pkgs.nixos-container "nixos-container"} run immich -- \
-            runuser -u immich -- immich-admin "$@"
+            runuser -u immich -- ${lib.getExe' pkgs.immich "immich-admin"} "$@"
         '')
       ];
 
@@ -47,17 +40,11 @@ _: {
         cpuQuota = "300%";
 
         config = {
-          environment.systemPackages = [pkgs.immich];
-
           services.immich = {
             enable = true;
-            package = pkgs.immich;
             host = "0.0.0.0";
             inherit port mediaLocation;
             openFirewall = true;
-
-            # no /dev/dri in the container
-            accelerationDevices = [];
           };
 
           # the models take most of the memory, past this they get pushed to swap
@@ -68,8 +55,10 @@ _: {
             CPUWeight = 20;
           };
 
-          users.users.immich.uid = uid;
-          users.groups.immich = {inherit gid;};
+          # the ids immich already had on the host (bondsmith), owners of the bind mounted data,
+          # so the data needs no chown
+          users.users.immich.uid = 994;
+          users.groups.immich.gid = 989;
         };
       };
     };

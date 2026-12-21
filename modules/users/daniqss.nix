@@ -7,6 +7,8 @@ _: {
   }: let
     inherit (config.nixcfg) flakeDir;
   in {
+    terminal.rex.enable = lib.mkDefault true;
+
     home = {
       stateVersion = "26.11";
 

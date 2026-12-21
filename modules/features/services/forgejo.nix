@@ -12,11 +12,6 @@ _: {
     # the host sshd already owns port 22, so git over ssh uses forgejo's builtin server
     # clone urls are ssh://git@${domain}:2222/<owner>/<repo>
     sshPort = 2222;
-
-    # the ids git already had on the host (bondsmith), owners of the bind mounted data,
-    # so the data needs no chown
-    uid = 990;
-    gid = 984;
   in {
     options.server.forgejo.enable = lib.mkEnableOption "enable Forgejo git server";
 
@@ -42,13 +37,15 @@ _: {
 
         config = {
           # the forgejo module only creates its user when it's named forgejo
+          # with the ids git already had on the host (bondsmith), owners of the bind mounted
+          # data, so the data needs no chown
           users.users.git = {
-            inherit uid;
+            uid = 990;
             home = stateDir;
             group = "git";
             isSystemUser = true;
           };
-          users.groups.git = {inherit gid;};
+          users.groups.git.gid = 984;
 
           networking.firewall.allowedTCPPorts = [httpPort sshPort];
 
@@ -69,16 +66,13 @@ _: {
 
             settings = {
               server = {
-                PROTOCOL = "http";
-                HTTP_ADDR = "0.0.0.0";
                 HTTP_PORT = httpPort;
                 DOMAIN = domain;
                 ROOT_URL = "https://${domain}/";
 
+                # SSH_DOMAIN and SSH_LISTEN_PORT default to DOMAIN and SSH_PORT
                 START_SSH_SERVER = true;
-                SSH_DOMAIN = domain;
                 SSH_PORT = sshPort;
-                SSH_LISTEN_PORT = sshPort;
               };
 
               session.COOKIE_SECURE = true;

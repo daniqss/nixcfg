@@ -32,8 +32,12 @@
       caddy.address = "100.77.11.37";
       minecraft.enable = true;
 
-      # TODO: remove once containers-migrate has moved the databases into the containers,
+      rex = {
+        enable = true;
+        principals = ["tailscale:danielqueijo14@gmail.com"];
+      };
     };
+
     desktop.enable = false;
 
     boot.kernelParams = [

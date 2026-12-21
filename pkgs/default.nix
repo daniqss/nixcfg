@@ -6,4 +6,5 @@
   libsocketcan = pkgs.callPackage ./libsocketcan.nix {};
   worktree = pkgs.callPackage ./worktree {};
   spotifast = pkgs.callPackage ./spotifast {};
+  rex-gnome = pkgs.callPackage ./rex-gnome {};
 }
