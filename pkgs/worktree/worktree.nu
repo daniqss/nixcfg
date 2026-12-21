@@ -2,6 +2,7 @@
 #
 # feat/new-feature -> ~/new-feature-nixcfg
 # feat/new-feature -> ~/personal/new-feature-nixcfg
+# feat/new-feature --dir ~/dev -> ~/dev/new-feature-nixcfg
 #
 # if the repo is nixcfg, flakeDir in the new worktree is rewritten to point to it
 
@@ -43,12 +44,17 @@ def hide-flake-dir [git_dir: path, target: path] {
   if ($files | is-empty) { return }
 
   # git filter that only touches the flakeDir line, the rest of the file behaves as usual:
-  #   smudge (checkout):          .../nixcfg             -> .../<worktree dir name>
-  #   clean (status, diff, add):  .../<name>-nixcfg      -> .../nixcfg
+  #   smudge (checkout):          .../nixcfg             -> .../<worktree path>
+  #   clean (status, diff, add):  .../<worktree path>    -> .../nixcfg
+  # <worktree path> is the worktree relative to the dir holding the main checkout:
+  #   ~/new-feature-nixcfg     -> new-feature-nixcfg
+  #   ~/dev/new-feature-nixcfg -> dev/new-feature-nixcfg
   # so git never sees the change and it can't be committed, but nix reads the file from disk
-  # in the main checkout the dir name is nixcfg, so both are no-ops there
-  git -C $target config filter.flakedir.smudge 'sed -E "/[Ff]lakeDir/ s#/nixcfg(/?\";)#/${PWD##*/}\1#"'
-  git -C $target config filter.flakedir.clean `sed -E '/[Ff]lakeDir/ s#/[^/"]+-nixcfg(/?";)#/nixcfg\1#'`
+  # in the main checkout the path is nixcfg, so both are no-ops there
+  # the config is shared by every worktree, so the path is worked out each time the filter runs
+  let rel = r#'m=$(git rev-parse --path-format=absolute --git-common-dir); m=${m%/*}; r=${PWD#${m%/*}/}'#
+  git -C $target config filter.flakedir.smudge ($rel + r#'; sed -E "/[Ff]lakeDir/ s#/nixcfg(/?\";)#/$r\1#"'#)
+  git -C $target config filter.flakedir.clean ($rel + r#'; sed -E "/[Ff]lakeDir/ s#/$r(/?\";)#/nixcfg\1#"'#)
 
   # attributes in .git/info so they aren't committed either
   let attributes = $git_dir | path join info attributes
@@ -72,7 +78,13 @@ def hide-flake-dir [git_dir: path, target: path] {
   print "  (hidden from git with the flakedir filter in .git/config and .git/info/attributes)"
 }
 
-def main [branch: string, --repo(-r): path, --base(-b): string = "HEAD"] {
+def main [
+  branch: string
+  --repo(-r): path # repo to take the worktree from, defaults to the current dir
+  --base(-b): string = "HEAD" # where a new branch starts from
+  --dir(-d): path # dir to create the worktree in, defaults to the one holding the main checkout
+] {
+  let parent_dir = $dir
   let dir = $repo | default $env.PWD | path expand
 
   # main checkout, even when called from inside another worktree
@@ -92,8 +104,10 @@ def main [branch: string, --repo(-r): path, --base(-b): string = "HEAD"] {
   let repo_name = $main_dir | path basename
 
   # ~/nixcfg + feat/new-feature -> ~/new-feature-nixcfg
+  # with --dir ~/dev             -> ~/dev/new-feature-nixcfg
   let name = $branch | split row "/" | last
-  let target = $main_dir | path dirname | path join $"($name)-($repo_name)"
+  let parent = $parent_dir | default ($main_dir | path dirname) | path expand
+  let target = $parent | path join $"($name)-($repo_name)"
   if ($target | path exists) {
     error make {msg: $"($target) already exists"}
   }

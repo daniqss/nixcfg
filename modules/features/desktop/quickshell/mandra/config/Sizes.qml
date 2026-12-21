@@ -12,11 +12,13 @@ Singleton {
   readonly property int border: 1
   readonly property int animDuration: 150
 
-  // each group is an inline component so its members are typed for qmlls
-  // mirrors general.gaps_out and decoration.rounding in hyprland's settings.lua
+  // TODO: mandra should have proper nix options that create a settings.json that reads with a listener/reader
   component WindowSizes: QtObject {
-    readonly property int gaps: 3
-    readonly property int rounding: 10
+    readonly property int gaps: parseInt(Quickshell.env("QS_WINDOW_GAPS") ?? "3")
+    readonly property int rounding: parseInt(Quickshell.env("QS_WINDOW_ROUNDING") ?? "10")
+    readonly property int border: parseInt(Quickshell.env("QS_WINDOW_BORDER") ?? "2")
+    // hyprland draws the border outside the rounded window, so its outer radius is rounding + border
+    readonly property int barCorner: gaps + rounding + border
   }
 
   component WorkspaceSizes: QtObject {

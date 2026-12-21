@@ -55,6 +55,8 @@
         initContent = ''
           compdef eza=ls
 
+          setopt interactivecomments
+
           ${lib.optionalString true ''
             code() {
               ${lib.getExe' pkgs.vscodium "codium"} "$@" > /dev/null 2>&1

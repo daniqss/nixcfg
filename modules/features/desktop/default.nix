@@ -75,6 +75,27 @@
           '';
         };
 
+        # shared by the desktop and the shell so the bar's corners line up with the windows
+        windows = {
+          gaps = lib.mkOption {
+            type = lib.types.ints.unsigned;
+            default = 3;
+            description = "gap between the windows and to the monitor edges";
+          };
+
+          border = lib.mkOption {
+            type = lib.types.ints.unsigned;
+            default = 2;
+            description = "window border width";
+          };
+
+          rounding = lib.mkOption {
+            type = lib.types.ints.unsigned;
+            default = 10;
+            description = "window corner radius";
+          };
+        };
+
         monitors = lib.mkOption {
           type = lib.types.listOf (lib.types.submodule {
             options = {

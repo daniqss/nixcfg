@@ -45,6 +45,10 @@ _: {
 
       touchpad_sensitivity = ${toString cfg.touchpadSensitivity}
 
+      window_gaps = ${toString cfg.windows.gaps}
+      window_border = ${toString cfg.windows.border}
+      window_rounding = ${toString cfg.windows.rounding}
+
       -- fallback colors, overridden by the matugen-generated colors.lua
       primary = "rgba(8888ffff)"
       secondary = "rgba(8888ffff)"
