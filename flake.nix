@@ -23,7 +23,7 @@
     # nvf.url = "github:NotAShelf/nvf";
 
     mitos = {
-      url = "github:mitos-editor/mitos";
+      url = "github:mitos-editor/mitos/stable";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -32,35 +32,25 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/main";
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
+    # no nixpkgs follows, the cachix cache only hits with its own pin
+    rex-rune.url = "github:shuv1337/rex-rune";
+
+    nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/develop";
 
     treefmt-nix.url = "github:numtide/treefmt-nix";
+
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+
+    import-tree.url = "github:vic/import-tree";
   };
 
-  outputs = inputs @ {
-    self,
-    nixpkgs,
-    ...
-  }: let
-    inherit (self) outputs;
-
-    eachSystem = f:
-      nixpkgs.lib.genAttrs ["x86_64-linux" "aarch64-linux"]
-      (system: f system (import nixpkgs {inherit system;}));
-
-    treefmtEval = eachSystem (_system: pkgs: inputs.treefmt-nix.lib.evalModule pkgs ./treefmt.nix);
-  in {
-    packages = eachSystem (_system: pkgs: import ./pkgs {inherit pkgs;});
-    devShells = eachSystem (_system: pkgs: import ./devshells {inherit pkgs;});
-
-    formatter = eachSystem (system: _pkgs: treefmtEval.${system}.config.build.wrapper);
-    checks = eachSystem (system: _pkgs: {formatting = treefmtEval.${system}.config.build.check self;});
-
-    lib = import ./lib {inherit inputs outputs;};
-
-    overlays = import ./overlays {inherit inputs outputs;};
-    templates = import ./templates {inherit inputs outputs;};
-    nixosConfigurations = import ./hosts {inherit inputs outputs;};
-    homeConfigurations = import ./home {inherit outputs;};
-  };
+  outputs = inputs: inputs.flake-parts.lib.mkFlake {inherit inputs;} (inputs.import-tree ./modules);
 }

@@ -18,6 +18,17 @@
         };
     });
 
+    # TODO: remove when solve: https://github.com/NixOS/nixpkgs/issues/599382
+    pythonPackagesExtensions =
+      prev.pythonPackagesExtensions
+      ++ [
+        (_: pyprev: {
+          pillow-jxl-plugin = pyprev.pillow-jxl-plugin.overridePythonAttrs {
+            doCheck = false;
+          };
+        })
+      ];
+
     # some icons clip with #SVGID_1_ but never define it, browsers ignore it but qtsvg renders them broken
     # (chromium, google-chrome, flameshot...), removing them falls back to the hicolor icon of the app
     # TODO: report the broken svgs upstream to morewaita and drop this once fixed

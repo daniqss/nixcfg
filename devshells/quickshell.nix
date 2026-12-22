@@ -9,7 +9,7 @@ pkgs.mkShell {
   QS_EMOJI_DATA = "${pkgs.unicode-emoji}/share/unicode/emoji/emoji-test.txt";
 
   shellHook = ''
-    mandra="$(git rev-parse --show-toplevel)/home/daniqss/graphical/shells/quickshell/mandra"
+    mandra="$(git rev-parse --show-toplevel)/modules/features/desktop/quickshell/mandra"
     # quickshell only writes the qmlls config when this file exists
     [ -e "$mandra/.qmlls.ini" ] || touch "$mandra/.qmlls.ini"
 
