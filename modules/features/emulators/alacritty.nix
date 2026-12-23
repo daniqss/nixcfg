@@ -90,6 +90,11 @@
           };
         };
       };
+
+      xdg.terminal-exec = {
+        enable = true;
+        settings.default = lib.mkOrder (self.lib.terminalExecPriority cfg "alacritty") ["Alacritty.desktop"];
+      };
     };
   };
 }

@@ -38,6 +38,8 @@
     config = mkIf config.terminal.rex.enable {
       programs.rex.enable = true;
 
+      services.rex.enable = config.graphical.enable;
+
       home.packages = mkIf config.graphical.enable [
         inputs.rex-rune.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];
