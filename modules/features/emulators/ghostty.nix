@@ -6,7 +6,16 @@
   }: let
     cfg = config.graphical.emulators;
   in {
-    options.graphical.emulators.ghostty.enable = self.lib.mkProgramEnableOption cfg "ghostty";
+    options.graphical.emulators.ghostty = {
+      enable = self.lib.mkProgramEnableOption cfg "ghostty";
+
+      # used by xdg-terminal-exec when ghostty is the default emulator
+      desktopId = lib.mkOption {
+        type = lib.types.str;
+        default = "com.mitchellh.ghostty.desktop";
+        description = "desktop entry id of ghostty";
+      };
+    };
 
     config = lib.mkIf cfg.ghostty.enable {
       programs.ghostty = {
@@ -80,11 +89,6 @@
           copy-on-select = true;
           auto-update = "off";
         };
-      };
-
-      xdg.terminal-exec = {
-        enable = true;
-        settings.default = lib.mkOrder (self.lib.terminalExecPriority cfg "ghostty") ["com.mitchellh.ghostty.desktop"];
       };
     };
   };
