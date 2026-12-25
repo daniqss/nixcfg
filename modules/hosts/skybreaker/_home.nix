@@ -35,16 +35,20 @@ _: {
     gaming = {
       enable = true;
 
-      minecraft = {
+      minecraft.instances.ferreiros = {
+        enable = true;
+
+        # cheaper settings, the laptop can't take the desktop ones
         shaders = false;
-        memory = 6144;
 
         options = {
           "key_key.hotbar.1" = "key.keyboard.1";
           "key_key.hotbar.2" = "key.keyboard.2";
-          maxFps = 60;
           renderDistance = 10;
           simulationDistance = 8;
+
+          # decreased
+          particles = 1;
         };
       };
     };

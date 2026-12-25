@@ -22,6 +22,12 @@ _: {
         size = 24;
       };
 
+      # imported by gtk.css below, apps read it at startup
+      xdg.configFile = lib.genAttrs ["gtk-3.0/colors.css" "gtk-4.0/colors.css"] (_: {
+        source = "${config.theme.generated}/gtk-colors.css";
+        force = true;
+      });
+
       dconf.settings = {
         "org/gnome/desktop/interface" = {
           color-scheme = "prefer-dark";

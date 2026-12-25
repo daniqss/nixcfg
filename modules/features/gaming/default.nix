@@ -7,12 +7,7 @@ _: {
     options.desktop.gaming.enable = lib.mkEnableOption "enable gaming";
 
     config = lib.mkIf config.desktop.gaming.enable {
-      programs.steam = {
-        enable = true;
-        remotePlay.openFirewall = true;
-        dedicatedServer.openFirewall = true;
-        localNetworkGameTransfers.openFirewall = true;
-      };
+      desktop.gaming.steam.enable = lib.mkDefault true;
     };
   };
 
@@ -28,7 +23,6 @@ _: {
 
     config = mkIf config.graphical.gaming.enable {
       graphical.gaming = {
-        minecraft.enable = mkDefault true;
         hollowknight.enable = mkDefault false;
       };
 

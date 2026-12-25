@@ -196,15 +196,15 @@ _: {
 
       # a subdomain or root used by two containers fails as conflicting definitions
       server.caddy = lib.mkMerge (lib.concatMap (c:
-        lib.mapAttrsToList (subdomain: i: let
-          upstream = "http://${c.localAddress}:${toString i.port}";
-        in {
-          proxies.${subdomain}.upstream = upstream;
-          root = lib.mkIf i.root upstream;
-        })
-        c.ingress
-        ++ [{inherit (c) subdomains;}])
-      (lib.attrValues cfg.instances));
+          lib.mapAttrsToList (subdomain: i: let
+            upstream = "http://${c.localAddress}:${toString i.port}";
+          in {
+            proxies.${subdomain}.upstream = upstream;
+            root = lib.mkIf i.root upstream;
+          })
+          c.ingress
+          ++ [{inherit (c) subdomains;}])
+        (lib.attrValues cfg.instances));
 
       containers =
         cfg.instances
@@ -272,12 +272,12 @@ _: {
 
         extraCommands = ''
           ${lib.concatStrings (lib.mapAttrsToList (_: c:
-            lib.concatMapStrings (port: ''
-              ${ipt} -t nat -A nixos-nat-pre -i ${tailscale} -p tcp --dport ${toString port} \
-                -j DNAT --to-destination ${c.localAddress}:${toString port}
-            '')
-            c.forwardPorts)
-          cfg.instances)}
+              lib.concatMapStrings (port: ''
+                ${ipt} -t nat -A nixos-nat-pre -i ${tailscale} -p tcp --dport ${toString port} \
+                  -j DNAT --to-destination ${c.localAddress}:${toString port}
+              '')
+              c.forwardPorts)
+            cfg.instances)}
 
           # mangle runs before tailscale's ts-forward accepts everything going to the tailnet
           ${ipt} -t mangle -N ${chain}

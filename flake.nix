@@ -2,11 +2,11 @@
   description = "one configuration to rule them all";
 
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
-    nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
+    nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.11";
+      url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -39,6 +39,12 @@
 
     # no nixpkgs follows, the cachix cache only hits with its own pin
     rex-rune.url = "github:shuv1337/rex-rune";
+
+    # TODO: switch to github:daniqss/mandra once it's pushed
+    mandra = {
+      url = "git+file:///home/daniqss/dev/mandra";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     nixos-raspberrypi.url = "github:nvmd/nixos-raspberrypi/develop";
 

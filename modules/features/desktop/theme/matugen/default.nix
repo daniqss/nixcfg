@@ -1,3 +1,5 @@
+# renders ./templates with matugen at build time, the colors come from theme.wallpaper
+# every template ends up as $out/<template name>, the modules using them link or read it
 _: {
   flake.modules.homeManager.default = {
     pkgs,
@@ -5,53 +7,57 @@ _: {
     config,
     ...
   }: let
-    inherit (config.theme) wallpaper;
-    awww = lib.getExe config.services.awww.package;
+    inherit (config.theme) wallpaper matugen;
 
-    matugen = "${lib.getExe pkgs.matugen} image ${wallpaper} --source-color-index 0";
+    templates = builtins.attrNames (builtins.readDir ./templates) |> lib.filter (name: !lib.hasPrefix "." name);
 
-    # wallpaper the colors were last generated from
-    stamp = "${config.xdg.stateHome}/matugen/wallpaper";
+    # outputs point into $out, no post_hooks nor wallpaper so the build only writes files
+    matugenConfig =
+      ''
+        [config]
+      ''
+      + lib.concatMapStrings (name: ''
+
+        [templates.${builtins.toJSON name}]
+        input_path = ${builtins.toJSON "${./templates}/${name}"}
+        output_path = ${builtins.toJSON "${placeholder "out"}/${name}"}
+      '')
+      templates;
+
+    # the candidates matugen extracts from the wallpaper, the one nearest to the hue wins
+    pickSource = ''
+      matugen image ${lib.escapeShellArg "${wallpaper}"} --show-source-colors \
+        | awk -v target=${toString matugen.hue} -v min_chroma=${toString matugen.minChroma} -f ${./pick-source.awk}
+    '';
+
+    source =
+      if matugen.source != null
+      then lib.escapeShellArg matugen.source
+      else "$(${pickSource})";
   in {
-    config = lib.mkIf config.graphical.enable {
-      home.packages = [
-        pkgs.matugen
-      ];
+    options.theme.generated = lib.mkOption {
+      type = lib.types.package;
+      readOnly = true;
+      default =
+        pkgs.runCommand "matugen-theme" {
+          nativeBuildInputs = [pkgs.matugen pkgs.gawk];
+          inherit matugenConfig;
+          passAsFile = ["matugenConfig"];
+        } ''
+          # matugen looks for its config and cache under home
+          export HOME=$TMPDIR
 
-      services.awww.enable = true;
+          source=${source}
+          echo "matugen source color: $source"
 
-      # the daemon restores its cached image on start
-      systemd.user.services.awww-wallpaper = {
-        Unit = {
-          Description = "set the awww wallpaper";
-          After = ["awww.service"];
-          BindsTo = ["awww.service"];
-        };
-
-        Service = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-          TimeoutStartSec = 30;
-
-          ExecStart = pkgs.writeShellScript "awww-wallpaper" ''
-            until ${awww} query >/dev/null 2>&1; do sleep 0.2; done
-            exec ${awww} img ${wallpaper}
-          '';
-        };
-
-        Install.WantedBy = ["awww.service"];
-      };
-
-      home.file."${config.xdg.configHome}/matugen/templates".source = ./templates;
-      home.file."${config.xdg.configHome}/matugen/config.toml".source = ./config.toml;
-
-      # regenerates the colors when the wallpaper changes
-      home.activation.matugen = lib.hm.dag.entryAfter ["linkGeneration"] ''
-        if [ "$(cat ${stamp} 2>/dev/null)" != "${wallpaper}" ]; then
-          run ${matugen} --quiet
-          run mkdir -p "$(dirname ${stamp})"
-          run sh -c 'echo "${wallpaper}" > ${stamp}'
-        fi
+          mkdir -p $out
+          echo "$source" > $out/source-color
+          matugen color hex "$source" --config "$matugenConfigPath" --mode dark --quiet
+        '';
+      defaultText = lib.literalMD "the ./templates rendered from `theme.wallpaper`";
+      description = ''
+        the matugen templates rendered from the wallpaper, `''${config.theme.generated}/<template>`
+        for each file in ./templates, plus `source-color` with the color they were generated from
       '';
     };
   };

@@ -82,7 +82,7 @@ _: {
           };
       };
 
-      systemd.services.caddy .serviceConfig.Group = "caddy";
+      systemd.services.caddy.serviceConfig.Group = "caddy";
 
       # only reachable through tailscale, the certs are useless anywhere else
       networking.firewall.interfaces.${config.services.tailscale.interfaceName}.allowedTCPPorts = [443];
