@@ -37,7 +37,27 @@ _: {
         ])
 
         (mkIf cfg.personal.enable (with pkgs; [
-          (discord.override {withVencord = true;})
+          # TODO: remove this shi when possible
+          # Discord 1.0.171 dropped the legacy module loader on Linux, so the
+          # modules nixpkgs stages in ~/.config/discord/<ver>/modules are never
+          # found ("Cannot find module 'discord_desktop_core'"). Point
+          # localModulesRoot at the modules shipped in the store instead.
+          (let
+            base = discord.override {withVencord = true;};
+          in
+            discord.override {
+              withVencord = true;
+              unwrappedDiscord = base.unwrappedDiscord.overrideAttrs (old: {
+                nativeBuildInputs = (old.nativeBuildInputs or []) ++ [jq];
+                postInstall =
+                  (old.postInstall or "")
+                  + ''
+                    bi=$out/opt/Discord/resources/build_info.json
+                    jq --arg root "$out/opt/Discord/modules" '. + {localModulesRoot: $root}' "$bi" > bi.tmp
+                    mv bi.tmp "$bi"
+                  '';
+              });
+            })
           dirlock
           qbittorrent
           obsidian
