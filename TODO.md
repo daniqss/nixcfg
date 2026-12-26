@@ -6,7 +6,7 @@
 - [x] workspace/monitor rule to make that non foucs monitor to have a out gap of 12 px
 - [x] separate repository for mandra
 - [x] better minecraft instances (option per instance instead of ugly string array)
-- [x] steam with protontricks and proton-ge-bin (sls-steam dropped, poorly supported)
+- [x] steam with protontricks and proton-ge-bin
 
 ## getting maniaced
 - [ ] use tack, with different groups of inputs, core, infra, editors, desktops, misc
@@ -21,7 +21,7 @@
 - dependabot that updates dependencies and flakes for main and for templates
 
 ## nixos containers for services
-- [ ] with separated dependencies, eg postgres in immich not conflicting with nothing
+- [x] with separated dependencies, eg postgres in immich not conflicting with nothing
 > see https://www.youtube.com/watch?v=zCzQ88aXV4g dreams of code nixos vps
 
 ## documentation

@@ -1,6 +1,8 @@
 {pkgs, ...}: {
   graphical = {
     enable = true;
+    dictation.enable = true;
+
     gaming = {
       enable = true;
       hollowknight.enable = true;
