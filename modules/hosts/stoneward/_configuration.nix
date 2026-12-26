@@ -4,6 +4,7 @@
   ...
 }: {
   config = {
+    theme.wallpaper = ../../../assets/wallpapers/rhythmofwar-wallpaper-1920x1080.jpg;
     common = {
       boot = {
         secureBoot.enable = true;
