@@ -6,7 +6,15 @@
   }: let
     cfg = config.graphical.emulators;
   in {
-    options.graphical.emulators.alacritty.enable = self.lib.mkProgramEnableOption cfg "alacritty";
+    options.graphical.emulators.alacritty = {
+      enable = self.lib.mkProgramEnableOption cfg "alacritty";
+
+      desktopId = lib.mkOption {
+        type = lib.types.str;
+        default = "Alacritty.desktop";
+        description = "desktop entry id of alacritty";
+      };
+    };
 
     config = lib.mkIf cfg.alacritty.enable {
       programs.alacritty = {
@@ -89,6 +97,11 @@
             dynamic_title = true;
           };
         };
+      };
+
+      xdg.terminal-exec = {
+        enable = true;
+        settings.default = lib.mkOrder (self.lib.terminalExecPriority cfg "alacritty") ["Alacritty.desktop"];
       };
     };
   };

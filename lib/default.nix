@@ -64,6 +64,12 @@ in {
       description = "Whether to enable ${name}.";
     };
 
+  # lib.mkOrder priority that puts the group default first in a merged list
+  terminalExecPriority = group: name:
+    if getName group.default == name
+    then 500
+    else 1000;
+
   mkFontOptions = {
     family,
     size,
