@@ -2,8 +2,8 @@
   description = "one configuration to rule them all";
 
   inputs = {
-    nixpkgs.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
-    nixpkgs-stable.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
+    nixpkgs.url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst";
+    nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
     home-manager = {
       url = "github:nix-community/home-manager";
@@ -42,7 +42,7 @@
 
     # TODO: switch to github:daniqss/mandra once it's pushed
     mandra = {
-      url = "git+file:///home/daniqss/dev/mandra";
+      url = "github:daniqss/mandra";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
