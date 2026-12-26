@@ -6,11 +6,8 @@ _: {
     ...
   }: {
     config = lib.mkIf config.graphical.enable {
-      home.packages = [
-        # morewaita inherits from adwaita, keep it installed as the fallback
-        pkgs.adwaita-icon-theme
-        pkgs.adwaita-colors
-      ];
+      # the recolored folders inherit the rest from morewaita and adwaita
+      home.packages = config.theme.icons.inherited ++ [pkgs.adwaita-colors];
 
       home.pointerCursor = {
         enable = true;
@@ -38,8 +35,7 @@ _: {
         enable = true;
 
         iconTheme = {
-          name = "MoreWaita";
-          package = pkgs.morewaita-icon-theme;
+          inherit (config.theme.icons) name package;
         };
 
         gtk2.extraConfig = ''

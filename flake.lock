@@ -115,17 +115,14 @@
         ]
       },
       "locked": {
-        "lastModified": 1798081427,
-        "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "rev": "46141248e1f027240150fe3c140c25ec66523efa",
-        "type": "github"
+        "lastModified": 1797704460,
+        "narHash": "sha256-vJwVuPSAgaguvZVio39P/dAYZvXuGq5iHJxAwUh1TF8=",
+        "type": "tarball",
+        "url": "https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"
       },
       "original": {
-        "owner": "nix-community",
-        "repo": "home-manager",
-        "type": "github"
+        "type": "tarball",
+        "url": "https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"
       }
     },
     "import-tree": {
@@ -364,11 +361,11 @@
         "zig": "zig"
       },
       "locked": {
-        "lastModified": 1798242650,
-        "narHash": "sha256-kmT43QYB6HJ1UkhkidmTt/8OA/o6GYQv7QgIXJ4zZPQ=",
+        "lastModified": 1798256548,
+        "narHash": "sha256-7FOQWUC00/dWdmBV1vtbDGH5Tsv9GC3Gp7jEQWJWpxQ=",
         "owner": "shuv1337",
         "repo": "rex-rune",
-        "rev": "b3ec202afafa218db021f696cab3cad69d6c34d5",
+        "rev": "a44db8e9b59ce5968d441b4bdb237072507f92a5",
         "type": "github"
       },
       "original": {

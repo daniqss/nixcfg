@@ -9,7 +9,7 @@ _: {
       [Appearance]
       color_scheme_path=${config.theme.generated}/qtct-colors.conf
       custom_palette=true
-      icon_theme=MoreWaita
+      icon_theme=${config.theme.icons.name}
 
       [Fonts]
       fixed="CaskaydiaCove Nerd Font Mono,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1,Regular"

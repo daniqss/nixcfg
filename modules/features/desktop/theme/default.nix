@@ -17,7 +17,7 @@ _: let
 
       wallpaper = mkOption {
         type = types.path;
-        default = ../../../../assets/wallpapers/rhythmofwar-wallpaper-1920x1080.jpg;
+        default = ../../../../assets/wallpapers/oathbringer-wallpaper-1920x1080.jpg;
         description = "wallpaper shown by mandra and hyprlock, matugen generates the desktop colors from it";
       };
 

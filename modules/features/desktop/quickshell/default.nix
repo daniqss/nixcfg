@@ -16,6 +16,9 @@
       programs.mandra = {
         enable = true;
 
+        # the one gtk and qt use, with the folders in the wallpaper color
+        iconTheme = {inherit (config.theme.icons) name package;};
+
         # applied live, the shell watches the file
         settings = {
           window = {

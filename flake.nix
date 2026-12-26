@@ -6,7 +6,7 @@
     nixpkgs-unstable.url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst";
 
     home-manager = {
-      url = "github:nix-community/home-manager";
+      url = "https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -40,7 +40,6 @@
     # no nixpkgs follows, the cachix cache only hits with its own pin
     rex-rune.url = "github:shuv1337/rex-rune";
 
-    # TODO: switch to github:daniqss/mandra once it's pushed
     mandra = {
       url = "github:daniqss/mandra";
       inputs.nixpkgs.follows = "nixpkgs";
