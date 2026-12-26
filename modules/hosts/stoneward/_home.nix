@@ -4,6 +4,7 @@
     gaming = {
       enable = true;
       hollowknight.enable = true;
+      minecraft.instances.ferreiros.enable = true;
     };
     emulators.font.size = 12;
 

@@ -5,9 +5,9 @@ _: {
     config,
     ...
   }: let
-    qtConfig = n: ''
+    qtConfig = ''
       [Appearance]
-      color_scheme_path=${config.xdg.configHome}/qt${n}ct/matugen.conf
+      color_scheme_path=${config.theme.generated}/qtct-colors.conf
       custom_palette=true
       icon_theme=MoreWaita
 
@@ -45,8 +45,8 @@ _: {
         platformTheme.name = "qt6ct";
       };
 
-      home.file.".config/qt5ct/qt5ct.conf".text = qtConfig "5";
-      home.file.".config/qt6ct/qt6ct.conf".text = qtConfig "6";
+      home.file.".config/qt5ct/qt5ct.conf".text = qtConfig;
+      home.file.".config/qt6ct/qt6ct.conf".text = qtConfig;
     };
   };
 }

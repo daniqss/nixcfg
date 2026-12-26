@@ -1,4 +1,17 @@
-{inputs, ...}: let
+{
+  inputs,
+  lib,
+  ...
+}: let
+  # one set of options per instance declared in _instances.nix,
+  # `extra name` adds the side specific ones next to enable
+  instancesOption = names: what: extra:
+    lib.genAttrs names (name:
+      {enable = lib.mkEnableOption "${what} the ${name} instance from _instances.nix";}
+      // extra name);
+
+  enabledInstances = cfg: lib.filterAttrs (name: _: cfg.instances.${name}.enable);
+
   # nixcraft's nixos module reads instance.openFirewall but never declares it,
   # drop this once upstream does
   openFirewallFix = {lib, ...}: {
@@ -24,7 +37,7 @@ in {
   }: let
     cfg = config.server.minecraft;
     all = import ./_instances.nix {inherit pkgs;};
-    instances = lib.getAttrs cfg.instances all;
+    instances = enabledInstances cfg all;
     container = config.server.containers.instances.minecraft;
 
     # the ids nixcraft already had on the host (bondsmith),
@@ -32,24 +45,16 @@ in {
     uid = 991;
     gid = 985;
   in {
-    options.server.minecraft = {
-      enable = lib.mkEnableOption "enable minecraft server profile";
+    # the container only exists while some instance is served
+    options.server.minecraft.instances = instancesOption (lib.attrNames all) "serve" (_: {});
 
-      instances = lib.mkOption {
-        type = lib.types.listOf (lib.types.enum (lib.attrNames all));
-        default = lib.attrNames all;
-        example = ["ferreiros"];
-        description = "instances from _instances.nix this host serves";
-      };
-    };
-
-    config = lib.mkIf cfg.enable {
+    config = lib.mkIf (instances != {}) {
       assertions = let
         ports = instances |> lib.attrValues |> map (minecraft: minecraft.port);
       in [
         {
           assertion = lib.length ports == lib.length (lib.unique ports);
-          message = "server.minecraft.instances: ${toString cfg.instances} share a port, give each its own in _instances.nix";
+          message = "server.minecraft.instances: ${toString (lib.attrNames instances)} share a port, give each its own in _instances.nix";
         }
       ];
 
@@ -58,14 +63,11 @@ in {
         id = 3;
         persist = ["/var/lib/nixcraft"];
 
-        # players join at <slug>.<domain>:<port>, plain minecraft protocol with no vhost,
-        # the name only has to resolve on the tailnet hosts
+        # players join at <slug>.<domain>:<port>, plain minecraft protocol with no vhost, the name only has to resolve on the tailnet hosts
         subdomains = instances |> lib.attrValues |> map (minecraft: minecraft.slug);
 
-        # the heaps of every server plus the jvm overhead, and the cpu before immich's jobs
         memoryMax = "${toString (instances |> lib.attrValues |> map (minecraft: minecraft.server.java.memory or 2048) |> lib.foldl' lib.add 768)}M";
         cpuWeight = 400;
-        # each server saves its world on stop for up to 2 minutes, see TimeoutStopSec below
         stopTimeout = "4min";
 
         # nixcraft brings no openFirewall of its own
@@ -74,8 +76,7 @@ in {
         config = {
           imports = [inputs.nixcraft.nixosModules.default openFirewallFix];
 
-          # instance dir is /var/lib/nixcraft/server/instances/<slug>, logs with
-          # `journalctl -M minecraft -u nixcraft-server-<slug>`
+          # instance dir is /var/lib/nixcraft/server/instances/<slug>, logs with `journalctl -M minecraft -u nixcraft-server-<slug>`
           nixcraft = {
             enable = true;
 
@@ -105,9 +106,42 @@ in {
     lib,
     ...
   }: let
-    inherit (lib) mkIf mkEnableOption mkOption types;
+    inherit (lib) mkIf mkOption types;
     cfg = config.graphical.gaming.minecraft;
     all = import ./_instances.nix {inherit pkgs;};
+    instances = enabledInstances cfg all;
+
+    # options.txt every instance starts from, each instance's own options go over it
+    baseOptions = {
+      fullscreen = false;
+      guiScale = 2;
+      narrator = 0;
+
+      # pov of 100 degrees, calculated to fov with `degrees = 40 * value + 70`
+      fov = 0.75;
+      gamma = 1.0;
+
+      # values are written verbatim and minecraft wants this one quoted
+      graphicsPreset = ''"fancy"'';
+      preferredGraphicsBackend = ''"vulkan"'';
+
+      advancedItemTooltips = true;
+
+      "key_key.hotbar.1" = "key.mouse.5";
+      "key_key.hotbar.2" = "key.mouse.4";
+      "key_key.hotbar.3" = "key.keyboard.3";
+      "key_key.hotbar.4" = "key.keyboard.4";
+      "key_key.hotbar.5" = "key.keyboard.r";
+      "key_key.hotbar.6" = "key.keyboard.f";
+      "key_key.hotbar.7" = "key.keyboard.c";
+      "key_key.hotbar.8" = "key.keyboard.x";
+      "key_key.hotbar.9" = "key.keyboard.z";
+
+      "key_key.togglePerspective" = "key.keyboard.tab";
+      "key_key.swapOffhand" = "key.keyboard.g";
+
+      "key_key.playerlist" = "key.keyboard.f5";
+    };
 
     # nixcraft only prints the microsoft device code to stderr,
     # so the game is opened in a terminal only when the cached session can't be refreshed silently
@@ -125,52 +159,35 @@ in {
   in {
     imports = [inputs.nixcraft.homeModules.default];
 
-    options.graphical.gaming.minecraft = {
-      enable = mkEnableOption "enable declarative minecraft client";
-
-      instances = mkOption {
-        type = types.listOf (types.enum (lib.attrNames all));
-        default = lib.attrNames all;
-        example = ["ferreiros"];
-        description = "instances from _instances.nix installed on this host";
-      };
-
-      lowEnd = mkOption {
-        type = types.bool;
-        default = config.host.isLaptop;
-        description = "cheaper graphics defaults, for hosts that can't take the desktop settings";
-      };
-
+    # the client is installed only while some instance is
+    options.graphical.gaming.minecraft.instances = instancesOption (lib.attrNames all) "install" (name: {
       shaders = mkOption {
         type = types.bool;
-        default = !cfg.lowEnd;
-        description = "turn the instance shader pack on in iris, iris stays installed either way";
+        default = true;
+        description = "turn the ${name} shader pack on in iris, iris stays installed either way";
       };
 
       memory = mkOption {
         type = types.int;
-        default =
-          if cfg.lowEnd
-          then 4096
-          else 8192;
-        description = "client heap in MiB";
+        default = 8192;
+        description = "${name} client heap in MiB";
       };
 
       options = mkOption {
         type = types.attrsOf types.anything;
         default = {};
         example = {"key_key.hotbar.1" = "key.keyboard.1";};
-        description = "host specific options.txt entries, applied over the shared ones";
+        description = "${name} options.txt entries, applied over the shared ones";
       };
 
       extraMods = mkOption {
         type = types.attrsOf types.package;
         default = {};
-        description = "host specific client mods, added to every instance";
+        description = "client mods added to ${name} on this host, on top of _instances.nix";
       };
-    };
+    });
 
-    config = mkIf cfg.enable {
+    config = mkIf (instances != {}) {
       nixcraft = {
         enable = true;
 
@@ -187,60 +204,21 @@ in {
               uuid = "adce2a00-a1de-4904-a8d6-4474668a0a15";
               offline = false;
             };
-
-            optionsTxt =
-              {
-                fullscreen = false;
-                guiScale = 2;
-                narrator = 0;
-
-                # pov of 100 degrees, calculated to fov with `degrees = 40 * value + 70`
-                fov = 0.75;
-                gamma = 1.0;
-
-                # values are written verbatim and minecraft wants this one quoted
-                graphicsPreset = ''"fancy"'';
-                preferredGraphicsBackend = ''"vulkan"'';
-
-                advancedItemTooltips = true;
-
-                "key_key.hotbar.1" = "key.mouse.5";
-                "key_key.hotbar.2" = "key.mouse.4";
-                "key_key.hotbar.3" = "key.keyboard.3";
-                "key_key.hotbar.4" = "key.keyboard.4";
-                "key_key.hotbar.5" = "key.keyboard.r";
-                "key_key.hotbar.6" = "key.keyboard.f";
-                "key_key.hotbar.7" = "key.keyboard.c";
-                "key_key.hotbar.8" = "key.keyboard.x";
-                "key_key.hotbar.9" = "key.keyboard.z";
-
-                "key_key.togglePerspective" = "key.keyboard.tab";
-                "key_key.swapOffhand" = "key.keyboard.g";
-
-                "key_key.playerlist" = "key.keyboard.f5";
-              }
-              // lib.optionalAttrs cfg.lowEnd {
-                graphicsPreset = ''"fast"'';
-                renderDistance = 8;
-                simulationDistance = 6;
-                entityShadows = false;
-                biomeBlendRadius = 0;
-                mipmapLevels = 2;
-                # decreased
-                particles = 1;
-              }
-              // cfg.options;
           };
 
           instances =
-            lib.getAttrs cfg.instances all
-            |> lib.mapAttrs (name: minecraft:
+            instances
+            |> lib.mapAttrs (name: minecraft: let
+              instance = cfg.instances.${name};
+            in
               lib.recursiveUpdate minecraft.client {
                 desktopEntry.extraConfig.exec = "${launcher name}";
-                java.memory = cfg.memory;
-                mods = minecraft.client.mods ++ lib.attrValues cfg.extraMods;
+                java.memory = instance.memory;
+                mods = minecraft.client.mods ++ lib.attrValues instance.extraMods;
+                # set per instance and not in shared, nixcraft would clash both attrsets key by key
+                optionsTxt = baseOptions // instance.options;
                 # merged at launch, so this flips shaders without losing the rest of the iris settings
-                files."config/iris.properties".value.enableShaders = cfg.shaders;
+                files."config/iris.properties".value.enableShaders = instance.shaders;
               });
         };
       };

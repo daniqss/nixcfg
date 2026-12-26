@@ -23,11 +23,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796912355,
-        "narHash": "sha256-wqU68YYaaIq4x24qBe3IrlnOwxrB5DPYrHY2gbDIcWs=",
+        "lastModified": 1797949780,
+        "narHash": "sha256-XwF3dhY89Ztg4EbR8qpMmMKSh+DkQxdv7xvbB/QtM/w=",
         "owner": "nix-community",
         "repo": "disko",
-        "rev": "e1bafa5eb173b5449fd61e5cb39ec175418fb15e",
+        "rev": "2e99380b326b8007a24c3ab27551a9de8c652e1c",
         "type": "github"
       },
       "original": {
@@ -115,16 +115,15 @@
         ]
       },
       "locked": {
-        "lastModified": 1797052598,
-        "narHash": "sha256-zybrwawu3muLEEEariE7Jb8cQQV/UyjmL5q3OzTJVmU=",
+        "lastModified": 1798081427,
+        "narHash": "sha256-jG8yArUAT/y+3AZhlIkb5jQvKiLwk5zS7Osvq5U5FvY=",
         "owner": "nix-community",
         "repo": "home-manager",
-        "rev": "3be7d9ff828ecc71ea5f1228ccaa235e59c510a0",
+        "rev": "46141248e1f027240150fe3c140c25ec66523efa",
         "type": "github"
       },
       "original": {
         "owner": "nix-community",
-        "ref": "release-26.11",
         "repo": "home-manager",
         "type": "github"
       }
@@ -159,6 +158,26 @@
         "type": "github"
       }
     },
+    "mandra": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1798243175,
+        "narHash": "sha256-9Or+ZwDsWP8xBkcCW2hJSP/TBU12rVHLLGeSYOxwVug=",
+        "owner": "daniqss",
+        "repo": "mandra",
+        "rev": "158573a413993715ce27ab182a59b1686ff02b8a",
+        "type": "github"
+      },
+      "original": {
+        "owner": "daniqss",
+        "repo": "mandra",
+        "type": "github"
+      }
+    },
     "mitos": {
       "inputs": {
         "nixpkgs": [
@@ -190,11 +209,11 @@
         "sources": "sources"
       },
       "locked": {
-        "lastModified": 1797171046,
-        "narHash": "sha256-kS9z1YCdeBKYk40W7WmJbbER8C7g6uAlqsFNB2O9D30=",
+        "lastModified": 1798183577,
+        "narHash": "sha256-h81mE1fhEK5jIBMhuhwwnyx7RsGzHiP/mfxTs2hkjdc=",
         "owner": "loystonpais",
         "repo": "nixcraft",
-        "rev": "3a7a3bb8011bdd3400cedabb709b354d04975a9b",
+        "rev": "ee3785781b84937dcac2818494b34d21b4e7ac3d",
         "type": "github"
       },
       "original": {
@@ -237,11 +256,11 @@
         "nixpkgs": "nixpkgs"
       },
       "locked": {
-        "lastModified": 1797284254,
-        "narHash": "sha256-lo/SuPAZv1zgGFZZTJNs5Kq1vcx/NIl75ITmesjDSGk=",
+        "lastModified": 1797971226,
+        "narHash": "sha256-FR23HKb2eQDrIpHndaW3pO60Z5WK9OlncNcqPuicogQ=",
         "owner": "nvmd",
         "repo": "nixos-raspberrypi",
-        "rev": "1557a96ef107df7bf3ebd088eaeb32f8ca1430e6",
+        "rev": "19350acc88792ff1de4d3b0c9e51b4c333f15df6",
         "type": "github"
       },
       "original": {
@@ -253,11 +272,11 @@
     },
     "nixpkgs": {
       "locked": {
-        "lastModified": 1797089183,
-        "narHash": "sha256-xnDxh/L4PLj+cYEfC4Otfi7O0VabGMHUmFxlcRqAgJc=",
-        "rev": "ff8c1669a92f2e940794464130164ea73ed8c9a6",
+        "lastModified": 1797808816,
+        "narHash": "sha256-KIei5/P2qnEPGGAy4bjNXmIv9kI39Ew7CAYHNIibMdo=",
+        "rev": "1fbe61b5b2777efca71359c92e61e1a638760997",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.2320.ff8c1669a92f/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.3221.1fbe61b5b277/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -266,11 +285,11 @@
     },
     "nixpkgs-unstable": {
       "locked": {
-        "lastModified": 1796840808,
-        "narHash": "sha256-/BtPGTioJrhfoKmAmXocXl74Wx/yhWGm0HCiJ/Fvmmk=",
-        "rev": "a349d4b3ce421fa2a68b233bf13609665ebf0884",
+        "lastModified": 1798133650,
+        "narHash": "sha256-ejmD5mC0S2N2E7mJDaY4AW9CZSJ1CThjysHPc/swVrg=",
+        "rev": "cdaea047fcab9e534ffff5011e32872ec500665d",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1139489.a349d4b3ce42/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/unstable/nixos-27.05pre1151249.cdaea047fcab/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -279,11 +298,11 @@
     },
     "nixpkgs_2": {
       "locked": {
-        "lastModified": 1797089183,
-        "narHash": "sha256-xnDxh/L4PLj+cYEfC4Otfi7O0VabGMHUmFxlcRqAgJc=",
-        "rev": "ff8c1669a92f2e940794464130164ea73ed8c9a6",
+        "lastModified": 1797992934,
+        "narHash": "sha256-NFeUcyPREt8VF1JirGRXZF73xicuJQI7wCI4wKI9Z5I=",
+        "rev": "a70507a5bf7d2cf17e49402ec3da4471a4d2867d",
         "type": "tarball",
-        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.2320.ff8c1669a92f/nixexprs.tar.zst"
+        "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.3468.a70507a5bf7d/nixexprs.tar.zst"
       },
       "original": {
         "type": "tarball",
@@ -345,11 +364,11 @@
         "zig": "zig"
       },
       "locked": {
-        "lastModified": 1797848824,
-        "narHash": "sha256-zDC+JtonFNJhs8aPt6fZVVQqTxwXIhJecCdjmemwnEE=",
+        "lastModified": 1798242650,
+        "narHash": "sha256-kmT43QYB6HJ1UkhkidmTt/8OA/o6GYQv7QgIXJ4zZPQ=",
         "owner": "shuv1337",
         "repo": "rex-rune",
-        "rev": "90785659067244ea205bebb2cc8682ffd95057ab",
+        "rev": "b3ec202afafa218db021f696cab3cad69d6c34d5",
         "type": "github"
       },
       "original": {
@@ -364,6 +383,7 @@
         "flake-parts": "flake-parts",
         "home-manager": "home-manager",
         "import-tree": "import-tree",
+        "mandra": "mandra",
         "mitos": "mitos",
         "nixcraft": "nixcraft",
         "nixos-raspberrypi": "nixos-raspberrypi",
@@ -377,11 +397,11 @@
     "sources": {
       "flake": false,
       "locked": {
-        "lastModified": 1797158871,
-        "narHash": "sha256-suNGDB9dSm/uKsk15yTCRFToICX/i0nvASJ3ufeBLfM=",
+        "lastModified": 1798170723,
+        "narHash": "sha256-UnjSDH49BfIJbBl69XqYQ0+OV/4DE3asBajoT8SJYHU=",
         "owner": "loystonpais",
         "repo": "minecraft-sources",
-        "rev": "aa65dd340d194dbd5080eb09bf3d740debb78426",
+        "rev": "3f9cd10d6cfceb0fe59006dcf5f50c76e9cb1ee0",
         "type": "github"
       },
       "original": {

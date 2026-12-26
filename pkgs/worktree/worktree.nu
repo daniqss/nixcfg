@@ -16,6 +16,37 @@ def git-common-dir [dir: path]: nothing -> string {
   $common.stdout | str trim
 }
 
+# git has no repo name, so take it from the remote url, falling back to the main checkout dir
+# without the <branch>- prefix this script adds
+#   git@github.com:daniqss/skongctl       -> skongctl
+#   https://github.com/daniqss/nixcfg.git -> nixcfg
+#   no remote, ~/dev/foo                   -> foo
+#   no remote, ~/dev/main-foo on main      -> foo
+def repo-name [main_dir: path]: nothing -> string {
+  let remotes = git -C $main_dir remote | lines
+  let remote = if "origin" in $remotes {
+    "origin"
+  } else {
+    $remotes | get 0?
+  }
+  if $remote == null {
+    let dir_name = $main_dir | path basename
+    # empty on a detached HEAD
+    let branch = git -C $main_dir branch --show-current | str trim | split row "/" | last
+    let prefix = $"($branch)-"
+    if ($branch | is-not-empty) and ($dir_name | str starts-with $prefix) and ($dir_name != $prefix) {
+      return ($dir_name | str substring ($prefix | str length)..)
+    }
+    return $dir_name
+  }
+  git -C $main_dir remote get-url $remote
+  | str trim
+  | str replace --regex '/+$' ''
+  | split row --regex '[/:]'
+  | last
+  | str replace --regex '\.git$' ''
+}
+
 # checks out `branch` in `target`, creating it from `base` if it doesn't exist
 def add-worktree [
   main_dir: path
@@ -101,7 +132,7 @@ def main [
   } else {
     git -C $dir rev-parse --verify $"($base)^{commit}" | str trim
   }
-  let repo_name = $main_dir | path basename
+  let repo_name = repo-name $main_dir
 
   # ~/nixcfg + feat/new-feature -> ~/new-feature-nixcfg
   # with --dir ~/dev             -> ~/dev/new-feature-nixcfg
