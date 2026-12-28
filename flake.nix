@@ -42,6 +42,7 @@
 
     mandra = {
       url = "github:daniqss/mandra";
+      # url = "path:/home/daniqss/mandra";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

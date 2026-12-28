@@ -9,7 +9,13 @@ _: {
     cfg = config.graphical.dictation;
   in {
     options.graphical.dictation = {
-      enable = mkEnableOption "push-to-talk dictation with voxtype";
+      enable = mkEnableOption "dictation with voxtype";
+
+      streaming = mkOption {
+        type = types.bool;
+        default = true;
+        description = "type the words while speaking instead of all at once when the recording stops";
+      };
 
       model = mkOption {
         type = types.str;
@@ -27,6 +33,12 @@ _: {
     };
 
     config = mkIf cfg.enable {
+      # the first recording after login failed to open alsa's default (pipewire) device
+      systemd.user.services.voxtype.Unit = {
+        After = ["pipewire.service" "pipewire-pulse.service"];
+        Wants = ["pipewire.service"];
+      };
+
       services.voxtype = {
         enable = true;
         # vulkan runs on both the nvidia card and the intel igpu, and it's in the binary cache
@@ -34,9 +46,23 @@ _: {
         loadModels = [cfg.model];
 
         settings = {
+          hotkey = {
+            # hyprland binds drive it, the evdev hotkey would read every keyboard through the input group
+            enabled = false;
+            # live typing needs toggle, holding the keys would turn every typed letter into a SUPER shortcut
+            mode =
+              if cfg.streaming
+              then "toggle"
+              else "push_to_talk";
+          };
+
+          # the gtk4 osd isn't packaged and the quickshell one needs its qml files
+          osd.enabled = false;
+
           whisper = {
             inherit (cfg) model;
             language = cfg.languages;
+            inherit (cfg) streaming;
           };
 
           output = {
@@ -47,11 +73,17 @@ _: {
         };
       };
 
-      # hold SUPER+V to record, release to transcribe and type at the cursor
-      wayland.windowManager.hyprland.extraLuaFiles."45-dictation".content = mkIf config.graphical.desktops.hyprland.enable ''
-        hl.bind(mod .. " + V", hl.dsp.exec_cmd("voxtype record start"))
-        hl.bind(mod .. " + V", hl.dsp.exec_cmd("voxtype record stop"), { release = true })
-      '';
+      # streaming: SUPER+V starts and stops. otherwise hold SUPER+V to record, release to transcribe
+      wayland.windowManager.hyprland.extraLuaFiles."45-dictation".content = mkIf config.graphical.desktops.hyprland.enable (
+        if cfg.streaming
+        then ''
+          hl.bind(mod .. " + V", hl.dsp.exec_cmd("voxtype record toggle"))
+        ''
+        else ''
+          hl.bind(mod .. " + V", hl.dsp.exec_cmd("voxtype record start"))
+          hl.bind(mod .. " + V", hl.dsp.exec_cmd("voxtype record stop"), { release = true })
+        ''
+      );
     };
   };
 }
