@@ -47,30 +47,48 @@
     options.graphical.desktops.hyprland.enable = self.lib.mkProgramEnableOption cfg "hyprland";
 
     config = mkIf cfg.hyprland.enable {
-      graphical.desktops.monitorToDesktopConfig = monitors:
-        monitors
-        |> map (
-          monitor: let
-            r = monitor.resolution;
-            p = monitor.position;
-            f = monitor.refresh;
-            mirror = lib.optionalString (monitor.mirror != "") "\n\tmirror = \"${monitor.mirror}\",";
-            mode = assert lib.assertMsg (r != null || f == null)
-            "monitor ${monitor.name}: refresh needs resolution to be set";
-              if r == null
-              then "highres"
-              else if f == null
-              then "${toString r.x}x${toString r.y}"
-              else "${toString r.x}x${toString r.y}@${f}";
-            vrr = lib.optionalString (monitor.vrr != null) "\n\tvrr = ${toString monitor.vrr},";
-          in ''
-            hl.monitor({
-            	output = "${monitor.name}",
-            	mode = "${mode}",
-            	position = "${toString p.x}x${toString p.y}",
-            	scale = ${toString monitor.scale},${mirror}${vrr}
-            })''
-        )
+      graphical.desktops.monitorToDesktopConfig = monitors: let
+        specs =
+          monitors
+          |> map (
+            monitor: let
+              r = monitor.resolution;
+              p = monitor.position;
+              f = monitor.refresh;
+            in
+              assert lib.assertMsg (r != null || f == null)
+              "monitor ${monitor.name}: refresh needs resolution to be set";
+                {
+                  output = monitor.name;
+                  position = "${toString p.x}x${toString p.y}";
+                  inherit (monitor) scale;
+                }
+                # highres takes the highest resolution, then the highest refresh rate at it.
+                # a resolution without refresh gets the monitor's preferred mode, often 60 Hz
+                // {
+                  mode =
+                    if r == null
+                    then "highres"
+                    else if f == null
+                    then "${toString r.x}x${toString r.y}"
+                    else "${toString r.x}x${toString r.y}@${f}";
+                }
+                // lib.optionalAttrs (monitor.mirror != "") {inherit (monitor) mirror;}
+                // lib.optionalAttrs (monitor.vrr != null) {
+                  vrr =
+                    {
+                      off = 0;
+                      always = 1;
+                      fullscreen = 2;
+                      fullscreen-content = 3;
+                    }.${
+                      monitor.vrr
+                    };
+                }
+          );
+      in
+        specs
+        |> map (spec: "hl.monitor(${lib.generators.toLua {} spec})")
         |> builtins.concatStringsSep "\n";
 
       graphical.desktops.layoutsToDesktopConfig = layouts:

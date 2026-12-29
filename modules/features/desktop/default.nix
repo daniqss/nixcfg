@@ -113,7 +113,7 @@
               refresh = lib.mkOption {
                 type = lib.types.nullOr lib.types.str;
                 default = null;
-                description = "refresh rate, null uses the highest one the monitor supports at the chosen resolution. Needs resolution to be set";
+                description = "refresh rate, null uses the monitor's preferred mode at the chosen resolution (often 60 Hz, not the highest). Needs resolution to be set";
               };
 
               position = lib.mkOption {
@@ -134,9 +134,16 @@
               };
 
               vrr = lib.mkOption {
-                type = lib.types.nullOr (lib.types.enum [0 1 2 3]);
-                default = null;
-                description = "variable refresh rate, 0 off, 1 always, 2 fullscreen only, 3 fullscreen with game or video content";
+                type = lib.types.nullOr (lib.types.enum ["off" "always" "fullscreen" "fullscreen-content"]);
+                default = "fullscreen";
+                description = ''
+                  variable refresh rate (freesync):
+                    - off: disabled
+                    - always: enabled everywhere
+                    - fullscreen: enabled only for fullscreen windows
+                    - fullscreen-content: enabled only for fullscreen games or video
+                  ignored by monitors that do not support it, null leaves it to hyprland's misc.vrr
+                '';
               };
             };
           });
