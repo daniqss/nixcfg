@@ -30,6 +30,7 @@
       gaming.enable = true;
 
       lavd.enable = config.desktop.gaming.enable;
+      bench.enable = true;
 
       vm = {
         podman.enable = true;
