@@ -18,6 +18,8 @@ _: {
         nerd-fonts.hack
         noto-fonts-color-emoji
         noto-fonts-cjk-serif
+        # TODO: remove when move to rex official linux client
+        (noto-fonts.override {variants = ["NotoSansSymbols2"];})
       ];
     };
   };

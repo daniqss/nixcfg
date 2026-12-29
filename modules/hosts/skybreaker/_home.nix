@@ -1,7 +1,7 @@
 _: {
   graphical = {
     enable = true;
-    dictation.enable = true;
+    dictation.enable = false;
 
     desktops = {
       layouts = ["us" "es"];
