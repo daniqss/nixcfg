@@ -17,7 +17,7 @@ clean:
     nh clean all
 
 update:
-    nix flake update --flake {{ flake }}
+    tack update
 
 show:
     nix flake show {{ flake }}

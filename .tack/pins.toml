@@ -1,0 +1,109 @@
+# tack pins, see https://docs.manic.systems/tack/pins-toml.html
+# edit by hand or with `tack add / rm / alias`, then `tack update` to lock
+# nix reads pins.lock.json, imported from flake.nix with `import ./.tack`
+
+[tack]
+recomposable = true
+
+[shorturls]
+gh = "github:{path}"
+manic = "gh:manic-systems/{path}"
+
+# groups, so `tack update core` or `tack update --exclude desktop` works
+#   core      nixpkgs, flake plumbing and system level modules
+#   infra     hardware and servers
+#   terminal  shell and nix cli tooling
+#   editors   editors and language servers
+#   desktop   graphical session
+#   misc      everything else
+# manic tools follow nixpkgs-unstable, the branch they track, to share one copy
+
+
+[inputs]
+
+# core
+[inputs.core.nixpkgs]
+url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst"
+
+[inputs.core.nixpkgs-unstable]
+url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+
+[inputs.core.home-manager]
+url = "gh:nix-community/home-manager/release-26.11"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.core.disko]
+url = "gh:nix-community/disko"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.core.flake-parts]
+url = "gh:hercules-ci/flake-parts"
+follows = { nixpkgs-lib = "nixpkgs" }
+
+[inputs.core.import-tree]
+url = "gh:vic/import-tree"
+
+[inputs.core.treefmt-nix]
+url = "gh:numtide/treefmt-nix"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.core.nixos-core]
+url = "manic:nixos-core"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+# infra
+# no nixpkgs follows, its cachix cache only hits with its own pin
+[inputs.infra.nixos-raspberrypi]
+url = "gh:nvmd/nixos-raspberrypi/develop"
+
+[inputs.infra.ncro]
+url = "manic:ncro"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+# terminal
+[inputs.terminal.tack]
+url = "manic:tack"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+[inputs.terminal.cade]
+url = "manic:cade"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+[inputs.terminal.rom]
+url = "manic:rom"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+[inputs.terminal.inshellah]
+url = "manic:inshellah"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+[inputs.terminal.xdg-utils-nu]
+url = "manic:xdg-utils.nu"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+[inputs.terminal.rex]
+url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+follows = { nixpkgs = "nixpkgs" }
+
+# no nixpkgs follows, the cachix cache only hits with its own pin
+[inputs.terminal.rex-rune]
+url = "gh:shuv1337/rex-rune"
+
+# editors
+[inputs.editors.mitos]
+url = "gh:mitos-editor/mitos/stable"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.editors.nib]
+url = "manic:nib"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+# desktop
+[inputs.desktop.mandra]
+url = "gh:daniqss/mandra"
+follows = { nixpkgs = "nixpkgs" }
+
+# misc
+[inputs.misc.nixcraft]
+url = "gh:loystonpais/nixcraft"
+follows = { nixpkgs = "nixpkgs" }
