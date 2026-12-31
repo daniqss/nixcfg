@@ -15,10 +15,11 @@
 - [x] switch to nushell with https://github.com/manic-systems/inshellah
 
 ## templates
-- update rust one, with various templates
-- basic zig one
-- laravel rust, zero dependencies rust, basic clap and errors...
-- dependabot that updates dependencies and flakes for main and for templates
+- [x] update rust one, with various templates
+- [x] basic zig one
+- [x] laravel rust (rust-web), zero dependencies rust (rust-zero), basic clap and errors (rust-cli)
+- [x] dependabot that updates dependencies and flakes for main and for templates (.github/workflows/update.yml, untested on CI)
+- [ ] sqlx/postgres variant of rust-web
 
 ## nixos containers for services
 - [x] with separated dependencies, eg postgres in immich not conflicting with nothing

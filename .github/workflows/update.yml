@@ -1,0 +1,55 @@
+# weekly pr bumping the tack pins of the main flake and every template,
+# plus the templates' Cargo.lock and uv.lock
+name: update
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    env:
+      # tack reads it for github api and tarball fetches
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: cachix/install-nix-action@v31
+        with:
+          extra_nix_config: |
+            extra-substituters = https://cache.manic.systems
+            extra-trusted-public-keys = cache.manic.systems-1:s6OZanN8Us8vRi0jVivP3qlMn0cYHBjBALKrNe5nH8s=
+            access-tokens = github.com=${{ secrets.GITHUB_TOKEN }}
+      - name: tack pins
+        run: |
+          nix profile install github:manic-systems/tack
+          for pins in .tack/pins.toml templates/*/.tack/pins.toml; do
+            dir=$(dirname "$(dirname "$pins")")
+            echo "::group::tack update $dir"
+            (cd "$dir" && tack update)
+            echo "::endgroup::"
+          done
+      - name: cargo lockfiles
+        run: |
+          for manifest in templates/*/Cargo.toml; do
+            nix shell nixpkgs#cargo --command cargo update --manifest-path "$manifest"
+          done
+      - name: uv lockfiles
+        run: |
+          for project in templates/*/pyproject.toml; do
+            (cd "$(dirname "$project")" && nix shell nixpkgs#uv --command uv lock --upgrade)
+          done
+      - uses: peter-evans/create-pull-request@v7
+        with:
+          branch: update/pins
+          delete-branch: true
+          title: "update: tack pins and lockfiles"
+          commit-message: "update: tack pins and lockfiles"
+          body: |
+            automated weekly bump from `.github/workflows/update.yml`
+
+            - `tack update` for the main flake and every template
+            - `cargo update` for the rust templates
+            - `uv lock --upgrade` for the python templates

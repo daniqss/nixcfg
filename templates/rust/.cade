@@ -1,0 +1,2 @@
+# cade loads the dev shell from flake.nix, trust it once with `cade allow`
+load flake

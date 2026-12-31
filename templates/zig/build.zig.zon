@@ -1,0 +1,13 @@
+.{
+    .name = .zig_template,
+    .version = "0.1.0",
+    // tied to .name, when renaming set it to 0x0 and paste the value `zig build` suggests
+    .fingerprint = 0xf2a356039be044c5,
+    .minimum_zig_version = "0.17.0",
+    .dependencies = .{},
+    .paths = .{
+        "build.zig",
+        "build.zig.zon",
+        "src",
+    },
+}
