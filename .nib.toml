@@ -1,0 +1,7 @@
+#:schema https://raw.githubusercontent.com/manic-systems/nib/main/nib.schema.json
+# nib, the nix linter and language server: `nib check .`, `nib check --fix`
+# the formatter (alejandra) is set in the user config, a project file can't choose it
+
+[eval]
+# the flake uses |> everywhere
+pipe-operators = true

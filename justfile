@@ -24,3 +24,9 @@ show:
 
 fmt:
     nix fmt {{ flake }}
+
+check *ARGS:
+    rom flake check {{ flake }} {{ ARGS }}
+
+lint *ARGS:
+    nib check {{ flake }} {{ ARGS }}

@@ -12,6 +12,7 @@ _: {
 
     config = mkIf cfg.enable {
       terminal.shell.enable = mkDefault true;
+      terminal.rom.enable = mkDefault true;
 
       home.packages = with pkgs; [
         bat

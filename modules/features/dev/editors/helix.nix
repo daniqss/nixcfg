@@ -1,4 +1,4 @@
-_: {
+{inputs, ...}: {
   flake.modules.homeManager.default = {
     pkgs,
     lib,
@@ -52,7 +52,10 @@ _: {
         # see ../../desktop/theme/_themes.nix
         themes.${config.theme.name} = config.theme.colors.editor;
 
-        languages = import ./_languages.nix {inherit pkgs;};
+        languages = import ./_languages.nix {
+          inherit pkgs;
+          nib = inputs.nib.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        };
       };
     };
   };
