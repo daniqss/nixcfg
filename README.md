@@ -68,8 +68,7 @@ hosts are named thematically after the stormlight archive radiant orders accordi
 
 ### rice
 I'm currently using the [hyprland](https://hypr.land) wayland compositor using my own bar made with [quickshell](https://quickshell.org/) that I want to upgrade until it satisfies all my desktop shell necesities.
-I use [matugen](https://github.com/InioX/matugen) to generate from the current selected wallpaper the colors schemes used in most of the software I use (not the terminal nor vscode)
-
+I use [matugen](https://github.com/InioX/matugen) to generate from the current selected wallpaper the colors schemes used in most of the software I use
 ## Todo
 - [ ] dendrite pattern
 - [ ] build + commit scripts with just or nu

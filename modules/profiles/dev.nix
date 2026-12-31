@@ -11,8 +11,6 @@ _: {
     config = lib.mkIf cfg.enable {
       dev = {
         editors = {
-          vscode.enable = lib.mkDefault config.graphical.enable;
-
           mitos.enable = lib.mkDefault true;
           # nvim.enable = lib.mkDefault false;
           helix.enable = lib.mkDefault false;
