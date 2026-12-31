@@ -1,0 +1,12 @@
+{
+  "$declared": {
+    "nixpkgs": "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst"
+  },
+  "nixpkgs": {
+    "type": "tarball",
+    "url": "https://releases.nixos.org/nixos/26.11/nixos-26.11.3996.02a9f7a576ed/nixexprs.tar.zst?lastModified=1798627441&rev=02a9f7a576edafdffba565cbfd9fabf5996e88f6",
+    "rev": "02a9f7a576edafdffba565cbfd9fabf5996e88f6",
+    "narHash": "sha256-ZaB88LFhlg4gxD0r8PE9dGAxygc0KcbBe0xFvJL1V+I=",
+    "lastModified": 1798627441
+  }
+}

@@ -1,37 +1,87 @@
 {
   description = "basic rust template";
 
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-25.11";
-    fenix.url = "github:nix-community/fenix";
-  };
+  outputs = {self, ...} @ args: let
+    inputs =
+      (import ./.tack {
+        overrides = args.tackOverrides or {};
+        flakeInputs = args;
+      })
+      // {inherit self;};
 
-  outputs = {
-    nixpkgs,
-    fenix,
-    ...
-  }: let
+    inherit (inputs.nixpkgs) lib;
+    cargoToml = lib.importTOML ./Cargo.toml;
+
     eachSystem = f:
-      nixpkgs.lib.genAttrs ["x86_64-linux" "aarch64-linux"]
-      (system:
-        f system (import nixpkgs {
+      lib.genAttrs ["x86_64-linux" "aarch64-linux"] (system:
+        f {
           inherit system;
-          overlays = [fenix.overlays.default];
-        }));
+          pkgs = inputs.nixpkgs.legacyPackages.${system};
+          # nightly, rustfmt.toml uses unstable options
+          rustfmt = inputs.fenix.packages.${system}.latest.rustfmt;
+        });
   in {
-    devShells = eachSystem (system: pkgs: {
+    packages = eachSystem ({pkgs, ...}: {
+      default = pkgs.rustPlatform.buildRustPackage {
+        pname = cargoToml.package.name;
+        inherit (cargoToml.package) version;
+
+        src = lib.fileset.toSource {
+          root = ./.;
+          fileset = lib.fileset.unions [./Cargo.toml ./Cargo.lock ./src];
+        };
+        cargoLock.lockFile = ./Cargo.lock;
+
+        meta.mainProgram = cargoToml.package.name;
+      };
+    });
+
+    devShells = eachSystem ({
+      pkgs,
+      rustfmt,
+      ...
+    }: {
       default = pkgs.mkShell {
-        buildInputs = [
+        packages = [
           pkgs.cargo
-          pkgs.cargo-expand
-          pkgs.rust-analyzer
           pkgs.rustc
           pkgs.clippy
-          fenix.packages.${system}.latest.rustfmt
+          pkgs.rust-analyzer
+          pkgs.cargo-expand
+          rustfmt
         ];
 
         RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
       };
     });
+
+    formatter = eachSystem ({
+      pkgs,
+      rustfmt,
+      ...
+    }:
+      pkgs.treefmt.withConfig {
+        runtimeInputs = [pkgs.alejandra pkgs.taplo rustfmt];
+        settings = {
+          tree-root-file = "flake.nix";
+          on-unmatched = "info";
+          formatter = {
+            alejandra = {
+              command = "alejandra";
+              includes = ["*.nix"];
+              excludes = [".tack/default.nix"];
+            };
+            rustfmt = {
+              command = "rustfmt";
+              includes = ["*.rs"];
+            };
+            taplo = {
+              command = "taplo";
+              options = ["format"];
+              includes = ["*.toml"];
+            };
+          };
+        };
+      });
   };
 }

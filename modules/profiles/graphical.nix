@@ -10,12 +10,9 @@ _: {
 
     config = mkIf config.graphical.enable {
       graphical = {
-        desktops.enable = mkDefault true;
         browsers = {
           enable = mkDefault true;
         };
-
-        emulators.enable = mkDefault true;
 
         misc = {
           enable = mkDefault true;

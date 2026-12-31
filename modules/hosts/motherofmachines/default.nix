@@ -1,24 +1,12 @@
 # mother's laptop
 _: {
-  configurations.nixos.motherofmachines = {
+  hosts.motherofmachines = {
     system = "x86_64-linux";
+    isLaptop = true;
 
-    module = {
-      imports = [
-        ./_configuration.nix
-        ./_hardware-configuration.nix
-        ./_disko.nix
-      ];
-
-      host.isLaptop = true;
-
-      nixcfg.users = {
-        daniqss = {
-          admin = true;
-          homeModules = [./_home.nix];
-        };
-        romina = {};
-      };
+    users = {
+      daniqss.owner = true;
+      romina = {};
     };
   };
 }

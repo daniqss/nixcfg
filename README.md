@@ -18,8 +18,8 @@ this is basically a little guide to remember the next time I add a host or reins
 4. clone the repo and,
   - if ur adding a new host
     1. set up wifi with `nmtui` if ur on a laptop
-    2. create `~/nixcfg/modules/hosts/<HOSTNAME>/default.nix` declaring `configurations.nixos.<HOSTNAME>` (copy another host)
-    3. put the host's own files next to it with a leading `_` (`_configuration.nix`, `_hardware-configuration.nix`...) so import-tree skips them
+    2. create `~/nixcfg/modules/hosts/<HOSTNAME>/default.nix` declaring `hosts.<HOSTNAME>` (copy another host)
+    3. put the host's own files next to it with a leading `_` (`_configuration.nix`, `_hardware-configuration.nix`, `_disko.nix`, `_<USER>.nix` for each user home) so import-tree skips them and the host picks them up
 5. run `sudo nixos-rebuild boot --flake ~/nixcfg/#<HOSTNAME>` and `reboot`
 6. if it's a server (`server.enable = true`), follow [new server](#new-server)
 7. enjoy
@@ -68,8 +68,7 @@ hosts are named thematically after the stormlight archive radiant orders accordi
 
 ### rice
 I'm currently using the [hyprland](https://hypr.land) wayland compositor using my own bar made with [quickshell](https://quickshell.org/) that I want to upgrade until it satisfies all my desktop shell necesities.
-I use [matugen](https://github.com/InioX/matugen) to generate from the current selected wallpaper the colors schemes used in most of the software I use (not the terminal nor vscode)
-
+I use [matugen](https://github.com/InioX/matugen) to generate from the current selected wallpaper the colors schemes used in most of the software I use
 ## Todo
 - [ ] dendrite pattern
 - [ ] build + commit scripts with just or nu

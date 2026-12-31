@@ -1,4 +1,4 @@
-_: {
+{inputs, ...}: {
   flake.modules.homeManager.default = {
     pkgs,
     lib,
@@ -6,8 +6,8 @@ _: {
     ...
   }: {
     home.packages = lib.mkIf config.dev.langs.enable (with pkgs; [
+      inputs.nib.packages.${stdenv.hostPlatform.system}.default
       alejandra
-      nixd
       statix
       deadnix
     ]);

@@ -154,7 +154,7 @@ in {
         if ${auth} --auth-dir ${instance.account.authDir} refresh --uuid ${instance.account.uuid} >/dev/null 2>&1; then
           exec ${bin}
         fi
-        exec ${lib.getExe config.graphical.emulators.default} -e ${bin}
+        exec ${lib.getExe config.programs.ghostty.package} -e ${bin}
       '';
   in {
     imports = [inputs.nixcraft.homeModules.default];

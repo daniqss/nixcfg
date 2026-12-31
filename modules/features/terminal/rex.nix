@@ -12,12 +12,10 @@
     ghostty = config.programs.ghostty;
 
     ghosttySetting = name: default: lib.toList (ghostty.settings.${name} or default) |> lib.last;
-    inherit (config.graphical.emulators) font;
-
     settings =
       {
-        font_family = font.family;
-        font_size = font.size;
+        font_family = ghosttySetting "font-family" "monospace";
+        font_size = ghosttySetting "font-size" 13;
         font_size_unit = "pt";
         pane_padding = 8;
       }

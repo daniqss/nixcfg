@@ -1,5 +1,3 @@
 use rust_template::prelude::*;
 
-fn main() -> Result<()> {
-    rust_template::run()
-}
+fn main() -> Result<()> { rust_template::run() }

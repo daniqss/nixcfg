@@ -61,6 +61,8 @@
 
     nix.optimise.automatic = true;
 
+    common.nixos-core.enable = false;
+
     system.stateVersion = config.system.nixos.release;
   };
 }

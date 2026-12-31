@@ -1,0 +1,90 @@
+[tack]
+recomposable = true
+
+[shorturls]
+gh = "github:{path}"
+manic = "gh:manic-systems/{path}"
+
+# manic tools don't follow nixpkgs, their cache only hits with their own pin
+
+[inputs]
+
+[inputs.core.nixpkgs]
+url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst"
+
+[inputs.core.nixpkgs-unstable]
+url = "https://channels.nixos.org/nixos-unstable/nixexprs.tar.zst"
+
+[inputs.core.home-manager]
+url = "gh:nix-community/home-manager/release-26.11"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.core.disko]
+url = "gh:nix-community/disko"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.core.flake-parts]
+url = "gh:hercules-ci/flake-parts"
+follows = { nixpkgs-lib = "nixpkgs" }
+
+[inputs.core.import-tree]
+url = "gh:vic/import-tree"
+
+[inputs.core.treefmt-nix]
+url = "gh:numtide/treefmt-nix"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.core.nixos-core]
+url = "manic:nixos-core"
+
+# no nixpkgs follows, its cachix cache only hits with its own pin
+[inputs.infra.nixos-raspberrypi]
+url = "gh:nvmd/nixos-raspberrypi/develop"
+
+[inputs.infra.ncro]
+url = "manic:ncro"
+
+[inputs.terminal.tack]
+url = "manic:tack"
+
+[inputs.terminal.cade]
+url = "manic:cade"
+
+[inputs.terminal.rom]
+url = "manic:rom"
+
+[inputs.terminal.inshellah]
+url = "manic:inshellah"
+
+[inputs.terminal.xdg-utils-nu]
+url = "manic:xdg-utils.nu"
+follows = { nixpkgs = "nixpkgs-unstable" }
+
+[inputs.terminal.rex]
+url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz"
+follows = { nixpkgs = "nixpkgs" }
+
+# no nixpkgs follows, the cachix cache only hits with its own pin
+[inputs.terminal.rex-rune]
+url = "gh:shuv1337/rex-rune"
+
+[inputs.editors.mitos]
+url = "gh:mitos-editor/mitos/stable"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.editors.nib]
+url = "manic:nib"
+
+[inputs.desktop.hyprland]
+url = "gh:hyprwm/Hyprland"
+
+[inputs.desktop.mandra]
+url = "gh:daniqss/mandra"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.misc.nixcraft]
+url = "gh:loystonpais/nixcraft"
+follows = { nixpkgs = "nixpkgs" }
+
+[inputs.nixpkgs-hyprland]
+follows = "hyprland/nixpkgs"

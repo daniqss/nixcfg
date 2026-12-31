@@ -6,7 +6,6 @@ _: {
   }: {
     programs.chromium = lib.mkIf config.graphical.browsers.enable {
       enable = true;
-      package = config.graphical.browsers.dev;
       commandLineArgs = [
         "--no-default-browser-check"
         "--hide-crash-restore-bubble"

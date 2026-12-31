@@ -8,6 +8,6 @@ _: {
     hardware.bluetooth.enable = true;
     hardware.bluetooth.powerOnBoot = true;
 
-    users.users = config.nixcfg.users |> lib.mapAttrs (_: _: {extraGroups = ["networkmanager"];});
+    users.users = config.host.users |> lib.mapAttrs (_: _: {extraGroups = ["networkmanager"];});
   };
 }

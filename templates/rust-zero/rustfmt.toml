@@ -1,0 +1,4 @@
+# fn_single_line is unstable, the dev shell ships a nightly rustfmt for it
+edition = "2024"
+fn_single_line = true
+max_width = 110

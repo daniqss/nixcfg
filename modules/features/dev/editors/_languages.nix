@@ -1,7 +1,13 @@
 # languages.toml shared by helix and mitos (mitos keeps helix's setting names there)
-{pkgs}: {
+{
+  pkgs,
+  nib,
+}: {
   language-server = {
-    nixd.command = "${pkgs.nixd}/bin/nixd";
+    nib = {
+      command = "${nib}/bin/nib";
+      args = ["lsp"];
+    };
     clangd.command = "${pkgs.clang-tools}/bin/clangd";
     zls.command = "${pkgs.zls}/bin/zls";
     ty = {
@@ -18,7 +24,7 @@
     {
       name = "nix";
       auto-format = true;
-      language-servers = ["nixd"];
+      language-servers = ["nib"];
       formatter = {
         command = "${pkgs.alejandra}/bin/alejandra";
       };

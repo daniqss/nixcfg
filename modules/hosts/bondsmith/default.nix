@@ -1,14 +1,11 @@
 # rpi5 home server
 {inputs, ...}: {
-  configurations.nixos.bondsmith = {
+  hosts.bondsmith = {
     system = "aarch64-linux";
+    users.daniqss.owner = true;
 
     module = {
       imports = with inputs.nixos-raspberrypi; [
-        ./_configuration.nix
-        ./_hardware-configuration.nix
-        ./_disko.nix
-
         lib.inject-overlays
         nixosModules.trusted-nix-caches
         nixosModules.raspberry-pi-5.base
@@ -19,11 +16,6 @@
 
       # the upstream modules read their own flake from this arg
       _module.args.nixos-raspberrypi = inputs.nixos-raspberrypi;
-
-      nixcfg.users.daniqss = {
-        admin = true;
-        homeModules = [./_home.nix];
-      };
     };
   };
 }

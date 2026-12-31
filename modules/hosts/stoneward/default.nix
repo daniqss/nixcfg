@@ -1,18 +1,7 @@
 # desktop intel+nvidia pc
 _: {
-  configurations.nixos.stoneward = {
+  hosts.stoneward = {
     system = "x86_64-linux";
-
-    module = {
-      imports = [
-        ./_configuration.nix
-        ./_hardware-configuration.nix
-      ];
-
-      nixcfg.users.daniqss = {
-        admin = true;
-        homeModules = [./_home.nix];
-      };
-    };
+    users.daniqss.owner = true;
   };
 }

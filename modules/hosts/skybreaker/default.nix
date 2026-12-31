@@ -1,21 +1,8 @@
 # i5 slimbook laptop
 _: {
-  configurations.nixos.skybreaker = {
+  hosts.skybreaker = {
     system = "x86_64-linux";
-
-    module = {
-      imports = [
-        ./_configuration.nix
-        ./_hardware-configuration.nix
-        ./_disko.nix
-      ];
-
-      host.isLaptop = true;
-
-      nixcfg.users.daniqss = {
-        admin = true;
-        homeModules = [./_home.nix];
-      };
-    };
+    isLaptop = true;
+    users.daniqss.owner = true;
   };
 }

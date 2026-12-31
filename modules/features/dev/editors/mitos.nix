@@ -52,8 +52,10 @@
           };
         };
 
-        "mitos/languages.toml".source =
-          toml.generate "mitos-languages.toml" (import ./_languages.nix {inherit pkgs;});
+        "mitos/languages.toml".source = toml.generate "mitos-languages.toml" (import ./_languages.nix {
+          inherit pkgs;
+          nib = inputs.nib.packages.${pkgs.stdenv.hostPlatform.system}.default;
+        });
 
         # same theme as helix, see ../../desktop/theme/_themes.nix
         "mitos/themes/${config.theme.name}.toml".source =

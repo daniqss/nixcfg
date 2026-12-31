@@ -1,20 +1,8 @@
 # amd laptop
 _: {
-  configurations.nixos.windrunner = {
+  hosts.windrunner = {
     system = "x86_64-linux";
-
-    module = {
-      imports = [
-        ./_configuration.nix
-        ./_hardware-configuration.nix
-      ];
-
-      host.isLaptop = true;
-
-      nixcfg.users.daniqss = {
-        admin = true;
-        homeModules = [./_home.nix];
-      };
-    };
+    isLaptop = true;
+    users.daniqss.owner = true;
   };
 }

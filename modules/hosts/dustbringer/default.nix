@@ -1,16 +1,9 @@
 # ubuntu work laptop
-{self, ...}: {
-  configurations.home."daniel@dustbringer" = {
+_: {
+  homes."daniel@dustbringer" = {
     system = "x86_64-linux";
-
-    module = {
-      imports = [
-        ./_home.nix
-        self.modules.homeManager.daniqss
-      ];
-
-      host.isLaptop = true;
-      nixcfg.flakeDir = "/home/daniel/personal/nixcfg";
-    };
+    isLaptop = true;
+    profile = "daniqss";
+    flakeDir = "/home/daniel/personal/nixcfg";
   };
 }

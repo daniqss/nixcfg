@@ -1,0 +1,4 @@
+load flake
+
+APP_ADDR=127.0.0.1:3000
+RUST_LOG=info,rust_web=debug,tower_http=debug

@@ -9,16 +9,24 @@
 - [x] steam with protontricks and proton-ge-bin
 
 ## getting maniaced
-- [ ] use tack, with different groups of inputs, core, infra, editors, desktops, misc
-- [ ] use hyprland main from flake, to get, for example, more border control
-- [ ] use cade instead of direnv
-- [ ] switch to nushell with https://github.com/manic-systems/inshellah
+- [x] use tack, with different groups of inputs, core, infra, terminal, editors, desktop, misc
+- [x] use hyprland main from flake (per-corner rounding, whole-monitor border gradients)
+- [ ] merging borders when gaps are 0, hyprwm/Hyprland#16960 still open
+- [x] use cade instead of direnv
+- [x] switch to nushell with https://github.com/manic-systems/inshellah
+- [x] ncro in front of every binary cache
+- [x] nixos-core for activation, xdg-utils.nu on desktops
+- [x] rom for nix build/run/develop/shell, nib as nix lsp
+- [ ] ncro mesh between hosts over tailscale
+- [ ] pin nixos-core to a tag once there is one newer than v1.0.1
+- [ ] try circus (manic nix ci) on bondsmith with forgejo, plus an x86 agent on stoneward
 
 ## templates
-- update rust one, with various templates
-- basic zig one
-- laravel rust, zero dependencies rust, basic clap and errors...
-- dependabot that updates dependencies and flakes for main and for templates
+- [x] update rust one, with various templates
+- [x] basic zig one
+- [x] laravel rust (rust-web), zero dependencies rust (rust-zero), basic clap and errors (rust-cli)
+- [x] dependabot that updates dependencies and flakes for main and for templates (.github/workflows/update.yml, untested on CI)
+- [ ] sqlx/postgres variant of rust-web
 
 ## nixos containers for services
 - [x] with separated dependencies, eg postgres in immich not conflicting with nothing

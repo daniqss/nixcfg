@@ -17,10 +17,16 @@ clean:
     nh clean all
 
 update:
-    nix flake update --flake {{ flake }}
+    tack update
 
 show:
     nix flake show {{ flake }}
 
 fmt:
     nix fmt {{ flake }}
+
+check *ARGS:
+    rom flake check {{ flake }} {{ ARGS }}
+
+lint *ARGS:
+    nib check {{ flake }} {{ ARGS }}

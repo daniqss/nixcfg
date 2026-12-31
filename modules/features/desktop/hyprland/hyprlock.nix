@@ -1,18 +1,20 @@
-_: {
+{inputs, ...}: {
   flake.modules.homeManager.default = {
     pkgs,
     lib,
     config,
     ...
-  }: {
-    config = lib.mkIf config.graphical.desktops.hyprland.enable {
+  }: let
+    hyprlandPkgs = inputs.nixpkgs-hyprland.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  in {
+    config = lib.mkIf config.graphical.enable {
       programs.hyprlock = {
         enable = true;
 
         # pam mismatch in foreign distros
         package =
           if config.platform.isNixOS
-          then pkgs.hyprlock
+          then hyprlandPkgs.hyprlock
           else null;
 
         settings = {

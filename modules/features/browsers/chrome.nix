@@ -4,11 +4,9 @@ _: {
     lib,
     config,
     ...
-  }: let
-    chrome = pkgs.google-chrome;
-  in {
-    home.packages = lib.mkIf (config.graphical.browsers.enable && lib.getName config.graphical.browsers.media == lib.getName chrome) [
-      (chrome.override {
+  }: {
+    home.packages = lib.mkIf config.graphical.browsers.enable [
+      (pkgs.google-chrome.override {
         commandLineArgs = [
           "--no-default-browser-check"
           "--hide-crash-restore-bubble"

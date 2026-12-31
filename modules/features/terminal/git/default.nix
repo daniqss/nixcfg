@@ -169,12 +169,12 @@ _: {
         settings =
           {
             init.defaultBranch = "main";
-            core.editor = config.dev.editors.default;
             push.default = "current";
             push.autoSetupRemote = true;
             diff.submodule = "log";
             diff.wsErrorHighlight = "all";
             url = forgeGitUrls;
+            core.editor = mkIf (config.home.sessionVariables ? EDITOR) config.home.sessionVariables.EDITOR;
           }
           // mkGitIdentity {
             inherit (cfg) name email;

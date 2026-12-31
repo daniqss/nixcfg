@@ -1,6 +1,6 @@
 _: {
   flake.modules.homeManager.romina = {pkgs, ...}: {
-    graphical.emulators.enable = true;
+    graphical.ghostty.enable = true;
 
     fonts.fontconfig.enable = true;
 

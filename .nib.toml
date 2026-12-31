@@ -1,0 +1,4 @@
+#:schema https://raw.githubusercontent.com/manic-systems/nib/main/nib.schema.json
+
+[eval]
+pipe-operators = true

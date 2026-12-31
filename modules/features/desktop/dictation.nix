@@ -74,7 +74,7 @@ _: {
       };
 
       # streaming: SUPER+V starts and stops. otherwise hold SUPER+V to record, release to transcribe
-      wayland.windowManager.hyprland.extraLuaFiles."45-dictation".content = mkIf config.graphical.desktops.hyprland.enable (
+      wayland.windowManager.hyprland.extraLuaFiles."45-dictation".content =
         if cfg.streaming
         then ''
           hl.bind(mod .. " + V", hl.dsp.exec_cmd("voxtype record toggle"))
@@ -82,8 +82,7 @@ _: {
         else ''
           hl.bind(mod .. " + V", hl.dsp.exec_cmd("voxtype record start"))
           hl.bind(mod .. " + V", hl.dsp.exec_cmd("voxtype record stop"), { release = true })
-        ''
-      );
+        '';
     };
   };
 }

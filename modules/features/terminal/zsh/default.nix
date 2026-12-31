@@ -1,13 +1,13 @@
-{self, ...}: {
+_: {
   flake.modules.homeManager.default = {
     pkgs,
     lib,
     config,
     ...
   }: let
-    cfg = config.terminal.shell.zsh;
+    cfg = config.terminal.zsh;
   in {
-    options.terminal.shell.zsh.enable = self.lib.mkProgramEnableOption config.terminal.shell "zsh";
+    options.terminal.zsh.enable = lib.mkEnableOption "zsh";
 
     config = lib.mkIf cfg.enable {
       programs.zsh = {

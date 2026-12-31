@@ -1,6 +1,10 @@
 _: {
-  perSystem = {pkgs, ...}: {
+  perSystem = {
+    pkgs,
+    inputs',
+    ...
+  }: {
     packages = import ../../pkgs {inherit pkgs;};
-    devShells = import ../../devshells {inherit pkgs;};
+    devShells = import ../../devshells {inherit pkgs inputs';};
   };
 }
