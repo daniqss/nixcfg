@@ -1,7 +1,17 @@
-{pkgs, ...}: {
+{
+  pkgs,
+  inputs,
+  system,
+  ...
+}: {
   default = pkgs.mkShell {
     buildInputs = with pkgs; [
       just
+      nh
+      dix
+      inputs.tack.packages.${system}.default
+      inputs.rom.packages.${system}.default
+      inputs.nib.packages.${system}.default
 
       alejandra
       statix
