@@ -1,7 +1,6 @@
 {
   pkgs,
-  inputs,
-  system,
+  inputs',
   ...
 }: {
   default = pkgs.mkShell {
@@ -9,9 +8,9 @@
       just
       nh
       dix
-      inputs.tack.packages.${system}.default
-      inputs.rom.packages.${system}.default
-      inputs.nib.packages.${system}.default
+      inputs'.tack.packages.default
+      inputs'.rom.packages.default
+      inputs'.nib.packages.default
 
       alejandra
       statix
