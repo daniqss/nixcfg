@@ -6,7 +6,6 @@
   settings = {
     extra-experimental-features = ["nix-command" "flakes" "pipe-operators"];
 
-    # see caches.nix, on nixos ncro.nix routes them through ncro instead
     extra-substituters = map (cache: cache.url) config.caches;
     extra-trusted-public-keys = map (cache: cache.key) config.caches;
 

@@ -1,7 +1,3 @@
-# tack pins, see https://docs.manic.systems/tack/pins-toml.html
-# edit by hand or with `tack add / rm / alias`, then `tack update` to lock
-# nix reads pins.lock.json, imported from flake.nix with `import ./.tack`
-
 [tack]
 recomposable = true
 

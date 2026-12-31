@@ -1,5 +1,3 @@
-# `nix flake init -t github:daniqss/nixcfg#<name>`
-# every template pins its inputs with tack (./.tack) and loads its dev shell with cade (./.cade)
 _: let
   template = path: description: {
     inherit path description;

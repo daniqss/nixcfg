@@ -1,5 +1,3 @@
-//! what thiserror would generate, written by hand
-
 use std::{fmt, io};
 
 #[derive(Debug)]

@@ -1,8 +1,6 @@
 {
   description = "fastapi template with astral toolkit";
 
-  # inputs are pinned by tack in ./.tack/pins.toml
-  # `tack update` relocks them, `tack look` shows upstream drift
   outputs = {self, ...} @ args: let
     inputs =
       (import ./.tack {
@@ -23,7 +21,6 @@
           pkgs.ty
         ];
 
-        # uv uses the nix python instead of downloading its own
         UV_PYTHON = "${pkgs.python314}/bin/python3";
         UV_PYTHON_DOWNLOADS = "never";
       };
@@ -39,7 +36,6 @@
             alejandra = {
               command = "alejandra";
               includes = ["*.nix"];
-              # tack generates the resolver
               excludes = [".tack/default.nix"];
             };
             ruff-check = {

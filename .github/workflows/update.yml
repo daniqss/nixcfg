@@ -1,5 +1,3 @@
-# weekly pr bumping the tack pins of the main flake and every template,
-# plus the templates' Cargo.lock and uv.lock
 name: update
 on:
   schedule:
@@ -12,7 +10,6 @@ jobs:
   update:
     runs-on: ubuntu-latest
     env:
-      # tack reads it for github api and tarball fetches
       GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
     steps:
       - uses: actions/checkout@v4

@@ -31,8 +31,7 @@ nix fmt           # rustfmt, alejandra and taplo
 | `APP_NAME` | `rust_web`       |
 | `RUST_LOG` | `info`           |
 
-dev values live in `.cade`. secrets go in an untracked `.env`, uncomment
-`load env .env` in `.cade` once it exists.
+dev values live in `.cade`, secrets go in an untracked `.env` loaded with `load env .env`.
 
 ## next steps
 

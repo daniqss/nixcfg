@@ -1,9 +1,4 @@
-# cade loads the dev shell from flake.nix, trust it once with `cade allow`
 load flake
 
-# dev defaults read by src/config.rs
 APP_ADDR=127.0.0.1:3000
 RUST_LOG=info,rust_web=debug,tower_http=debug
-
-# secrets go in an untracked .env, uncomment once it exists
-# load env .env

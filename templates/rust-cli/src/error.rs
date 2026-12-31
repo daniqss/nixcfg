@@ -1,6 +1,5 @@
 use std::path::PathBuf;
 
-/// every way the cli can fail, `main` prints it with its source chain
 #[derive(thiserror::Error, Debug)]
 pub enum Error {
     #[error("{0}")]

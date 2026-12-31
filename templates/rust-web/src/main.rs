@@ -4,7 +4,6 @@ use tracing_subscriber::EnvFilter;
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    // RUST_LOG picks the level, e.g. RUST_LOG=rust_web=debug,tower_http=debug
     tracing_subscriber::fmt()
         .with_env_filter(EnvFilter::try_from_default_env().unwrap_or_else(|_| "info".into()))
         .init();
@@ -20,7 +19,6 @@ async fn main() -> Result<()> {
     Ok(())
 }
 
-/// resolves on ctrl-c or SIGTERM, so in flight requests finish before exiting
 async fn shutdown() {
     let ctrl_c = async {
         signal::ctrl_c().await.expect("can't listen for ctrl-c");

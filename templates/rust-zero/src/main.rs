@@ -23,7 +23,6 @@ fn main() -> ExitCode {
 }
 
 fn run() -> Result<()> {
-    // lock stdout once instead of per println!
     let mut out = io::stdout().lock();
 
     match args::parse(std::env::args().skip(1))? {

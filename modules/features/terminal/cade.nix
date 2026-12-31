@@ -1,10 +1,8 @@
-# cade, layered per directory environments from `.cade` files, replacing direnv
 {inputs, ...}: let
-  # the flake package, built against its own nixpkgs pin, so it hits cache.manic.systems
   cadeFor = pkgs: inputs.cade.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
-  # upstream's nushell snippet saves the hook to ~/.cache and sources it, but `source` is
-  # resolved at parse time, so the first shell fails. run it at build time instead
+  # upstream's snippet saves the hook to ~/.cache and sources it in the same file, but nushell
+  # resolves `source` at parse time, so the first shell fails. it's generated at build time instead
   nushellHook = pkgs: snippet:
     pkgs.runCommand "cade-hook.nu" {nativeBuildInputs = [pkgs.nushell];} ''
       export HOME=$PWD
@@ -23,18 +21,13 @@ in {
     programs.cade = {
       enable = true;
       package = cadeFor pkgs;
-
-      # silent, like direnv was
       verbosity = "quiet";
-      # only `.cade` files, `load envrc` still reads an `.envrc` explicitly
       direnvCompat = "none";
     };
 
-    # the module hooks bash and zsh, nushell gets it as a vendor autoload, after config.nu
     programs.nushell.interactiveShellInit = lib.mkIf config.programs.nushell.enable "source ${nushellHook pkgs config.programs.cade.shellSnippets.nushell}";
   };
 
-  # a foreign distro has no nixos module installing and hooking it
   flake.modules.homeManager.default = {
     pkgs,
     lib,

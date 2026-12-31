@@ -1,7 +1,3 @@
-# tack pins, see https://docs.manic.systems/tack/pins-toml.html
-# edit by hand or with `tack add / rm / alias`, then `tack update` to lock
-# nix reads pins.lock.json, imported from flake.nix with `import ./.tack`
-
 [tack]
 recomposable = true
 
@@ -9,19 +5,10 @@ recomposable = true
 gh = "github:{path}"
 manic = "gh:manic-systems/{path}"
 
-# groups, so `tack update core` or `tack update --exclude desktop` works
-#   core      nixpkgs, flake plumbing and system level modules
-#   infra     hardware and servers
-#   terminal  shell and nix cli tooling
-#   editors   editors and language servers
-#   desktop   graphical session
-#   misc      everything else
-# manic tools keep their own nixpkgs pin, so their packages hit cache.manic.systems
-
+# manic tools don't follow nixpkgs, their cache only hits with their own pin
 
 [inputs]
 
-# core
 [inputs.core.nixpkgs]
 url = "https://channels.nixos.org/nixos-26.11/nixexprs.tar.zst"
 
@@ -50,7 +37,6 @@ follows = { nixpkgs = "nixpkgs" }
 [inputs.core.nixos-core]
 url = "manic:nixos-core"
 
-# infra
 # no nixpkgs follows, its cachix cache only hits with its own pin
 [inputs.infra.nixos-raspberrypi]
 url = "gh:nvmd/nixos-raspberrypi/develop"
@@ -58,7 +44,6 @@ url = "gh:nvmd/nixos-raspberrypi/develop"
 [inputs.infra.ncro]
 url = "manic:ncro"
 
-# terminal
 [inputs.terminal.tack]
 url = "manic:tack"
 
@@ -83,7 +68,6 @@ follows = { nixpkgs = "nixpkgs" }
 [inputs.terminal.rex-rune]
 url = "gh:shuv1337/rex-rune"
 
-# editors
 [inputs.editors.mitos]
 url = "gh:mitos-editor/mitos/stable"
 follows = { nixpkgs = "nixpkgs" }
@@ -91,12 +75,10 @@ follows = { nixpkgs = "nixpkgs" }
 [inputs.editors.nib]
 url = "manic:nib"
 
-# desktop
 [inputs.desktop.mandra]
 url = "gh:daniqss/mandra"
 follows = { nixpkgs = "nixpkgs" }
 
-# misc
 [inputs.misc.nixcraft]
 url = "gh:loystonpais/nixcraft"
 follows = { nixpkgs = "nixpkgs" }

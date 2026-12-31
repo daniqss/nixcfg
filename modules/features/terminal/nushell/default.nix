@@ -16,8 +16,6 @@
 
         package = pkgs.nushell;
 
-        # as the login shell nothing sources /etc/profile or hm-session-vars.sh before it,
-        # so env.nu loads the nixos environment and home.sessionVariables itself
         loadSessionVariables = true;
 
         shellAliases = let
@@ -78,8 +76,6 @@
 
       programs.eza.enableNushellIntegration = true;
       programs.lazygit.enableNushellIntegration = true;
-      # inshellah owns the external completer, carapace would set it again
-      programs.carapace.enableNushellIntegration = false;
     };
   };
 }

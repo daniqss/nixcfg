@@ -1,22 +1,13 @@
-# extra binary caches on top of cache.nixos.org
-# nix.nix adds them as substituters, ncro.nix routes them through ncro on nixos
 {lib, ...}: {
   options.caches = lib.mkOption {
     type = lib.types.listOf (lib.types.submodule {
       options = {
-        url = lib.mkOption {
-          type = lib.types.str;
-          description = "cache url";
-        };
-
-        key = lib.mkOption {
-          type = lib.types.str;
-          description = "public key its narinfos are signed with";
-        };
+        url = lib.mkOption {type = lib.types.str;};
+        key = lib.mkOption {type = lib.types.str;};
       };
     });
     readOnly = true;
-    description = "extra binary caches, cache.nixos.org is always used";
+    description = "binary caches on top of cache.nixos.org";
     default = [
       {
         url = "https://cache.manic.systems";

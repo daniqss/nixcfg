@@ -1,8 +1,6 @@
 {
   description = "zero dependency rust template, std only";
 
-  # inputs are pinned by tack in ./.tack/pins.toml
-  # `tack update` relocks them, `tack look` shows upstream drift
   outputs = {self, ...} @ args: let
     inputs =
       (import ./.tack {
@@ -19,7 +17,7 @@
         f {
           inherit system;
           pkgs = inputs.nixpkgs.legacyPackages.${system};
-          # nightly rustfmt, for the unstable options in rustfmt.toml
+          # nightly, rustfmt.toml uses unstable options
           rustfmt = inputs.fenix.packages.${system}.latest.rustfmt;
         });
   in {
@@ -71,7 +69,6 @@
             alejandra = {
               command = "alejandra";
               includes = ["*.nix"];
-              # tack generates the resolver
               excludes = [".tack/default.nix"];
             };
             rustfmt = {

@@ -4,21 +4,17 @@
     lib,
     config,
     ...
-  }: let
-    cfg = config.terminal.shell;
-  in {
+  }: {
     options.terminal.shell = self.lib.mkProgramGroupOptions {
       description = "Which shell to use. The package will be installed in NixOS config from this selection";
       packages = with pkgs; [zsh nushell];
-      # a foreign distro keeps a posix login shell from its own packages
       default =
         if config.platform.isNixOS
         then pkgs.nushell
         else pkgs.zsh;
     };
 
-    # zsh stays configured as a fallback when it isn't the default
-    config.terminal.shell.zsh.enable = lib.mkIf cfg.enable (lib.mkDefault true);
+    config.terminal.shell.zsh.enable = lib.mkIf config.terminal.shell.enable (lib.mkDefault true);
   };
 
   flake.modules.nixos.default = {
@@ -42,7 +38,6 @@
     programs.zsh.enableGlobalCompInit = false;
     environment.pathsToLink = lib.mkIf zsh ["/share/zsh"];
 
-    # links /share/nushell, so vendor autoload scripts of system packages are found
     programs.nushell.enable = nushell;
   };
 }

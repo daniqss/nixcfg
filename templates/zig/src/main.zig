@@ -2,7 +2,6 @@ const std = @import("std");
 const Io = std.Io;
 
 pub fn main(init: std.process.Init) !void {
-    // the arena lives as long as the process, fine for args
     const args = try init.minimal.args.toSlice(init.arena.allocator());
     const name = if (args.len > 1) args[1] else "world";
 
