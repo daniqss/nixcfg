@@ -10,7 +10,8 @@
 
 ## getting maniaced
 - [x] use tack, with different groups of inputs, core, infra, terminal, editors, desktop, misc
-- [ ] use hyprland main from flake, to get, for example, more border control
+- [x] use hyprland main from flake (per-corner rounding, whole-monitor border gradients)
+- [ ] merging borders when gaps are 0, hyprwm/Hyprland#16960 still open
 - [x] use cade instead of direnv
 - [x] switch to nushell with https://github.com/manic-systems/inshellah
 - [x] ncro in front of every binary cache

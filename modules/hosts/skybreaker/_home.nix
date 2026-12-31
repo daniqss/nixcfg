@@ -3,7 +3,7 @@ _: {
     enable = true;
     dictation.enable = false;
 
-    desktops = {
+    hyprland = {
       layouts = ["us" "es"];
 
       monitors = [

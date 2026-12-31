@@ -1,11 +1,15 @@
-_: {
+{inputs, ...}: {
   flake.modules.homeManager.default = {
     pkgs,
     lib,
     config,
     ...
   }: let
-    cfg = config.graphical.desktops;
+    cfg = config.graphical.hyprland;
+
+    inherit (pkgs.stdenv.hostPlatform) system;
+    hyprland = inputs.hyprland.packages.${system};
+    hyprlandPkgs = inputs.nixpkgs-hyprland.legacyPackages.${system};
 
     cursor = "Bibata-Modern-Classic-Hyprcursor";
     cursorSize = 24;
@@ -13,7 +17,14 @@ _: {
 
     gnomePortal = "${pkgs.xdg-desktop-portal-gnome}/libexec/xdg-desktop-portal-gnome";
 
-    hyprctl = lib.getExe' pkgs.hyprland "hyprctl";
+    hyprctl = lib.getExe' hyprland.hyprland "hyprctl";
+
+    # altgr-intl deja el teclado americano intacto y pone los acentos en
+    # AltGr: AltGr+n = ñ, AltGr+' y vocal = á, AltGr+" y vocal = ü
+    variants = {
+      us = "altgr-intl";
+      es = "";
+    };
 
     hyprlandHomeManagerStandaloneWrapper = pkgs.writeShellScriptBin "hyprland-session" ''
       . "${config.home.profileDirectory}/etc/profile.d/hm-session-vars.sh"
@@ -25,27 +36,66 @@ _: {
       exec "${config.wayland.windowManager.hyprland.finalPackage}/bin/start-hyprland" "$@"
     '';
 
-    # values resolved by nix and exposed as lua globals
+    monitors =
+      cfg.monitors
+      |> map (
+        monitor: let
+          r = monitor.resolution;
+          p = monitor.position;
+          f = monitor.refresh;
+        in
+          assert lib.assertMsg (r != null || f == null)
+          "monitor ${monitor.name}: refresh needs resolution to be set";
+            {
+              output = monitor.name;
+              position = "${toString p.x}x${toString p.y}";
+              inherit (monitor) scale;
+            }
+            # highres takes the highest resolution, then the highest refresh rate at it.
+            # a resolution without refresh gets the monitor's preferred mode, often 60 Hz
+            // {
+              mode =
+                if r == null
+                then "highres"
+                else if f == null
+                then "${toString r.x}x${toString r.y}"
+                else "${toString r.x}x${toString r.y}@${f}";
+            }
+            // lib.optionalAttrs (monitor.mirror != "") {inherit (monitor) mirror;}
+            // lib.optionalAttrs (monitor.vrr != null) {
+              vrr =
+                {
+                  off = 0;
+                  always = 1;
+                  fullscreen = 2;
+                  fullscreen-content = 3;
+                }.${
+                  monitor.vrr
+                };
+            }
+      )
+      |> map (spec: "hl.monitor(${lib.generators.toLua {} spec})")
+      |> builtins.concatStringsSep "\n";
+
     variables = ''
       mod = "SUPER"
 
       cursorName = "${cursor}"
       cursorSize = "${toString cursorSize}"
 
-      kb_layout = "${cfg.layoutsToDesktopConfig cfg.layouts}"
-      kb_variant = "${cfg.variantsToDesktopConfig cfg.layouts}"
-      emulator = "${lib.getExe config.graphical.emulators.default}"
-      editor = "${config.dev.editors.default}"
+      kb_layout = "${builtins.concatStringsSep ", " cfg.layouts}"
+      kb_variant = "${cfg.layouts |> map (layout: variants.${layout}) |> builtins.concatStringsSep ","}"
+      emulator = "${lib.getExe config.programs.ghostty.package}"
+      editor = "${config.home.sessionVariables.EDITOR or "vi"}"
       screenshotDir = "${config.home.homeDirectory}/Pictures/screenshots"
       gnomePortal = "${gnomePortal}"
 
       vicinae_enabled = false
-      quickshell_enabled = ${lib.boolToString config.graphical.shells.quickshell.enable}
+      quickshell_enabled = ${lib.boolToString config.graphical.quickshell.enable}
       work_enabled = ${lib.boolToString config.graphical.misc.work.enable}
       workspaces_on_current_monitor = ${lib.boolToString cfg.workspacesOnCurrentMonitor}
 
-
-      touchpad_sensitivity = ${toString cfg.touchpadSensitivity}
+      touchpad_sensitivity = 0.1
 
       window_gaps = ${toString cfg.windows.gaps}
       window_border = ${toString cfg.windows.border}
@@ -60,7 +110,7 @@ _: {
       pcall(require, "colors")
     '';
   in {
-    config = lib.mkIf cfg.hyprland.enable {
+    config = lib.mkIf config.graphical.enable {
       xdg.dataFile."icons/${cursor}".source = "${cursorPackage}/share/icons/${cursor}";
 
       xdg.configFile."hypr/colors.lua" = {
@@ -79,18 +129,17 @@ _: {
       };
 
       xdg.configFile."hypr/.luarc.json".text = builtins.toJSON {
-        workspace.library = ["${pkgs.hyprland}/share/hypr/stubs"];
+        workspace.library = ["${hyprland.hyprland}/share/hypr/stubs"];
         diagnostics.globals = ["hl"];
       };
 
       home.packages =
-        (with pkgs; [
-          hyprshot
-          # wireplumber
-          playerctl
-          brightnessctl
-          wlrctl
-        ])
+        [
+          hyprlandPkgs.hyprshot
+          pkgs.playerctl
+          pkgs.brightnessctl
+          pkgs.wlrctl
+        ]
         ++ lib.optional (!config.platform.isNixOS) hyprlandHomeManagerStandaloneWrapper;
 
       home.sessionVariables.HYPRSHOT_DIR = "$XDG_SCREENSHOTS_DIR";
@@ -102,22 +151,33 @@ _: {
         package =
           if config.platform.isNixOS
           then null
-          else pkgs.hyprland;
+          else hyprland.hyprland;
         portalPackage =
           if config.platform.isNixOS
           then null
-          else pkgs.xdg-desktop-portal-hyprland;
+          else hyprland.xdg-desktop-portal-hyprland;
 
         configType = "lua";
 
-        # generate a hyprland.lua file requiring the following modules in order
+        # required in order by the generated hyprland.lua
         extraLuaFiles = {
           "00-variables".content = variables;
-          "10-monitors".content = cfg.monitorToDesktopConfig cfg.monitors;
-          "20-settings".content = ./settings.lua;
-          "30-animations".content = ./animations.lua;
-          "40-keybinds".content = ./keybinds.lua;
-          "50-rules".content = ./rules.lua;
+          "10-session".content = ./hypr/session.lua;
+          "10-monitors".content = monitors + "\n" + builtins.readFile ./hypr/monitors.lua;
+          "20-decoration".content = ./hypr/decoration.lua;
+          "20-animations".content = ./hypr/animations.lua;
+          "20-layout".content = ./hypr/layout.lua;
+          "30-windows".content = ./hypr/windows.lua;
+          "30-motions".content = ./hypr/motions.lua;
+          "30-workspaces".content = ./hypr/workspaces.lua;
+          "30-apps".content = ./hypr/apps.lua;
+          "40-special".content = ./hypr/special.lua;
+          "40-mouse".content = ./hypr/mouse.lua;
+          "40-keyboard".content = ./hypr/keyboard.lua;
+          "40-media".content = ./hypr/media.lua;
+          "40-screenshot".content = ./hypr/screenshot.lua;
+          "40-gaming".content = ./hypr/gaming.lua;
+          "40-mandra".content = ./hypr/mandra.lua;
         };
       };
 

@@ -6,11 +6,11 @@
     config,
     ...
   }: let
-    cfg = config.graphical.shells.quickshell;
+    cfg = config.graphical.quickshell;
   in {
     imports = [inputs.mandra.homeManagerModules.default];
 
-    options.graphical.shells.quickshell.enable = lib.mkEnableOption "enable mandra, the quickshell shell, as shell bar";
+    options.graphical.quickshell.enable = lib.mkEnableOption "mandra, the quickshell bar" // {default = config.graphical.enable;};
 
     config = lib.mkIf cfg.enable {
       programs.mandra = {
@@ -22,7 +22,7 @@
         # applied live, the shell watches the file
         settings = {
           window = {
-            inherit (config.graphical.desktops.windows) gaps border rounding;
+            inherit (config.graphical.hyprland.windows) gaps border rounding;
           };
 
           # mandra draws the wallpaper itself, on the background layer

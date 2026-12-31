@@ -4,6 +4,7 @@
     "disko": "github:nix-community/disko",
     "flake-parts": "github:hercules-ci/flake-parts",
     "home-manager": "github:nix-community/home-manager/release-26.11",
+    "hyprland": "github:hyprwm/Hyprland",
     "import-tree": "github:vic/import-tree",
     "inshellah": "github:manic-systems/inshellah",
     "mandra": "github:daniqss/mandra",
@@ -56,6 +57,15 @@
     "rev": "aa0a6b14241f00d344e1a56a9992a61be71b335a",
     "narHash": "sha256-XPuF1O8pJPhSQf6oWBFROy2AvwzpNk4UUcANKglFFGI=",
     "lastModified": 1798557078,
+    "public": true
+  },
+  "hyprland": {
+    "type": "github",
+    "owner": "hyprwm",
+    "repo": "Hyprland",
+    "rev": "5e2143268398081cdd8f58f135f171b109afad65",
+    "narHash": "sha256-JLoH60hU9bjegREaFAsTSgbQoul0QuN018/eQr8ijsI=",
+    "lastModified": 1798589431,
     "public": true
   },
   "import-tree": {

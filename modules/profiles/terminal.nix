@@ -5,14 +5,12 @@ _: {
     config,
     ...
   }: let
-    inherit (lib) mkDefault mkIf;
+    inherit (lib) mkIf;
     cfg = config.terminal;
   in {
     options.terminal.enable = lib.mkEnableOption "Enable some terminal stuff";
 
     config = mkIf cfg.enable {
-      terminal.shell.enable = mkDefault true;
-
       home.packages = with pkgs; [
         bat
         eza

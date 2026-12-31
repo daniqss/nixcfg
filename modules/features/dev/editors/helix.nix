@@ -11,6 +11,11 @@
     options.dev.editors.helix.enable = mkEnableOption "enable helix editor";
 
     config = mkIf cfg.enable {
+      home.sessionVariables = {
+        EDITOR = "hx";
+        VISUAL = "hx";
+      };
+
       programs.helix = {
         enable = true;
 

@@ -3,7 +3,7 @@ _: {
     enable = true;
     gaming.enable = true;
 
-    desktops = {
+    hyprland = {
       layouts = ["es" "us"];
 
       monitors = [

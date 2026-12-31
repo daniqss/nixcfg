@@ -1,14 +1,16 @@
-{self, ...}: {
+{inputs, ...}: {
   flake.modules.nixos.default = {
     config,
     pkgs,
     lib,
     ...
   }: let
-    inherit (lib) mkIf;
+    inherit (pkgs.stdenv.hostPlatform) system;
+    hyprland = inputs.hyprland.packages.${system};
+    hyprlandPkgs = inputs.nixpkgs-hyprland.legacyPackages.${system};
     users = config.nixcfg.users |> lib.attrNames |> map (name: config.home-manager.users.${name});
   in {
-    config = mkIf (lib.any (user: user.graphical.desktops.hyprland.enable) users) {
+    config = lib.mkIf (lib.any (user: user.graphical.enable) users) {
       environment.variables.NIXOS_OZONE_WL = "1";
 
       # hyprlock falls back to /etc/pam.d/su without its own pam service
@@ -16,11 +18,14 @@
 
       programs.hyprland = {
         enable = true;
+        package = hyprland.hyprland;
+        portalPackage = hyprland.xdg-desktop-portal-hyprland;
+      };
 
-        # package = inputs.hyprnix.packages.${pkgs.stdenv.hostPlatform.system}.hyprland;
-        # portalPackage = inputs.hyprnix.packages.${pkgs.stdenv.hostPlatform.system}.xdg-desktop-portal-hyprland;
-        package = pkgs.hyprland;
-        portalPackage = pkgs.xdg-desktop-portal-hyprland;
+      # hyprland links the mesa of its own nixpkgs, a different system one costs fps
+      hardware.graphics = {
+        package = hyprlandPkgs.mesa;
+        package32 = hyprlandPkgs.pkgsi686Linux.mesa;
       };
 
       xdg.portal = {
@@ -36,72 +41,101 @@
     };
   };
 
-  flake.modules.homeManager.default = {
-    lib,
-    config,
-    ...
-  }: let
-    inherit (lib) mkIf mkDefault;
-    cfg = config.graphical.desktops;
+  flake.modules.homeManager.default = {lib, ...}: let
+    inherit (lib) mkOption types;
+
+    vec2 = types.submodule {
+      options = {
+        x = mkOption {
+          type = types.int;
+          default = 0;
+        };
+        y = mkOption {
+          type = types.int;
+          default = 0;
+        };
+      };
+    };
   in {
-    options.graphical.desktops.hyprland.enable = self.lib.mkProgramEnableOption cfg "hyprland";
+    options.graphical.hyprland = {
+      layouts = mkOption {
+        type = types.listOf (types.enum ["us" "es"]);
+        default = ["us" "es"];
+        description = "keyboard layouts";
+      };
 
-    config = mkIf cfg.hyprland.enable {
-      graphical.desktops.monitorToDesktopConfig = monitors: let
-        specs =
-          monitors
-          |> map (
-            monitor: let
-              r = monitor.resolution;
-              p = monitor.position;
-              f = monitor.refresh;
-            in
-              assert lib.assertMsg (r != null || f == null)
-              "monitor ${monitor.name}: refresh needs resolution to be set";
-                {
-                  output = monitor.name;
-                  position = "${toString p.x}x${toString p.y}";
-                  inherit (monitor) scale;
-                }
-                # highres takes the highest resolution, then the highest refresh rate at it.
-                # a resolution without refresh gets the monitor's preferred mode, often 60 Hz
-                // {
-                  mode =
-                    if r == null
-                    then "highres"
-                    else if f == null
-                    then "${toString r.x}x${toString r.y}"
-                    else "${toString r.x}x${toString r.y}@${f}";
-                }
-                // lib.optionalAttrs (monitor.mirror != "") {inherit (monitor) mirror;}
-                // lib.optionalAttrs (monitor.vrr != null) {
-                  vrr =
-                    {
-                      off = 0;
-                      always = 1;
-                      fullscreen = 2;
-                      fullscreen-content = 3;
-                    }.${
-                      monitor.vrr
-                    };
-                }
-          );
-      in
-        specs
-        |> map (spec: "hl.monitor(${lib.generators.toLua {} spec})")
-        |> builtins.concatStringsSep "\n";
+      workspacesOnCurrentMonitor = mkOption {
+        type = types.bool;
+        default = false;
+        description = ''
+          Qtile like workspaces. Bring the requested workspace to the focused monitor,
+            swapping it with the other monitor if it is already visible there
+        '';
+      };
 
-      graphical.desktops.layoutsToDesktopConfig = layouts:
-        builtins.concatStringsSep ", " layouts;
+      # shared with mandra so the bar's corners line up with the windows
+      windows = {
+        gaps = mkOption {
+          type = types.ints.unsigned;
+          default = 3;
+        };
 
-      # kb_variant is positional: one entry per layout, empty means default
-      graphical.desktops.variantsToDesktopConfig = layouts:
-        layouts
-        |> map (layout: config.graphical.desktops.variants.${layout} or "")
-        |> builtins.concatStringsSep ",";
+        border = mkOption {
+          type = types.ints.unsigned;
+          default = 2;
+        };
 
-      graphical.shells.quickshell.enable = mkDefault true;
-      # graphical.shells.vicinae.enable = mkDefault false;
+        rounding = mkOption {
+          type = types.ints.unsigned;
+          default = 10;
+        };
+      };
+
+      monitors = mkOption {
+        type = types.listOf (types.submodule {
+          options = {
+            name = mkOption {type = types.str;};
+
+            resolution = mkOption {
+              type = types.nullOr vec2;
+              default = null;
+              description = "null uses the highest one the monitor supports";
+            };
+
+            refresh = mkOption {
+              type = types.nullOr types.str;
+              default = null;
+              description = "null uses the monitor's preferred mode at the chosen resolution (often 60 Hz, not the highest). Needs resolution to be set";
+            };
+
+            position = mkOption {type = vec2;};
+
+            scale = mkOption {
+              type = types.float;
+              default = 1.0;
+            };
+
+            mirror = mkOption {
+              type = types.str;
+              default = "";
+              description = "name of the monitor to mirror";
+            };
+
+            vrr = mkOption {
+              type = types.nullOr (types.enum ["off" "always" "fullscreen" "fullscreen-content"]);
+              default = "fullscreen";
+              description = ''
+                variable refresh rate (freesync):
+                  - off: disabled
+                  - always: enabled everywhere
+                  - fullscreen: enabled only for fullscreen windows
+                  - fullscreen-content: enabled only for fullscreen games or video
+                ignored by monitors that do not support it, null leaves it to hyprland's misc.vrr
+              '';
+            };
+          };
+        });
+      };
     };
   };
 }

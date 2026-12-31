@@ -1,14 +1,16 @@
-_: {
+{inputs, ...}: {
   flake.modules.homeManager.default = {
     pkgs,
     lib,
     config,
     ...
-  }: {
-    config = lib.mkIf config.graphical.desktops.hyprland.enable {
+  }: let
+    hyprlandPkgs = inputs.nixpkgs-hyprland.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  in {
+    config = lib.mkIf config.graphical.enable {
       services.hyprsunset = {
         enable = true;
-        package = pkgs.hyprsunset;
+        package = hyprlandPkgs.hyprsunset;
 
         settings = {
           profile = [

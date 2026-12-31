@@ -75,6 +75,9 @@ follows = { nixpkgs = "nixpkgs" }
 [inputs.editors.nib]
 url = "manic:nib"
 
+[inputs.desktop.hyprland]
+url = "gh:hyprwm/Hyprland"
+
 [inputs.desktop.mandra]
 url = "gh:daniqss/mandra"
 follows = { nixpkgs = "nixpkgs" }
@@ -82,3 +85,6 @@ follows = { nixpkgs = "nixpkgs" }
 [inputs.misc.nixcraft]
 url = "gh:loystonpais/nixcraft"
 follows = { nixpkgs = "nixpkgs" }
+
+[inputs.nixpkgs-hyprland]
+follows = "hyprland/nixpkgs"

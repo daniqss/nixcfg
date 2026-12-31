@@ -1,11 +1,8 @@
-{
-  pkgs,
-  lib,
-  ...
-}: {
+{lib, ...}: {
   terminal = {
     enable = true;
-    shell.default = pkgs.zsh;
+    zsh.enable = true;
+    nushell.enable = false;
 
     git = {
       email = "daniel.queijo@alen.space";
@@ -40,9 +37,7 @@
 
     browsers.enable = true;
 
-    emulators.font.size = 12;
-
-    desktops = {
+    hyprland = {
       workspacesOnCurrentMonitor = true;
 
       monitors = [
@@ -78,4 +73,6 @@
 
     gaming.enable = false;
   };
+
+  programs.ghostty.settings.font-size = 12;
 }

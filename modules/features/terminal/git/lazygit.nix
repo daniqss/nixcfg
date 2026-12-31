@@ -11,7 +11,7 @@ _: {
         settings = {
           # lazygit has no mitos preset: helix-likes open file:line, nvim takes +line
           os = let
-            editor = config.dev.editors.default;
+            editor = config.home.sessionVariables.EDITOR or "vi";
             atLine =
               if editor == "nvim"
               then "${editor} +{{line}} -- {{filename}}"

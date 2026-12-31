@@ -5,7 +5,6 @@ _: {
     enable = true;
 
     editors = {
-      default = "hx";
       helix.enable = true;
       mitos.enable = false;
     };

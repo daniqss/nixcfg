@@ -21,7 +21,7 @@
   }: let
     inshellah = inputs.inshellah.packages.${pkgs.stdenv.hostPlatform.system}.default;
   in {
-    config = lib.mkIf config.terminal.shell.nushell.enable {
+    config = lib.mkIf config.terminal.nushell.enable {
       # the system index misses home-manager packages, reindexed only when the profile changes
       home.activation.inshellahIndex = lib.hm.dag.entryAfter ["writeBoundary" "installPackages"] ''
         profile=$(readlink -f ${config.home.profileDirectory})

@@ -169,7 +169,6 @@ _: {
         settings =
           {
             init.defaultBranch = "main";
-            core.editor = config.dev.editors.default;
             push.default = "current";
             push.autoSetupRemote = true;
             diff.submodule = "log";

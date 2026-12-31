@@ -1,4 +1,4 @@
-{self, ...}: {
+_: {
   flake.modules.homeManager.default = {
     pkgs,
     lib,
@@ -6,9 +6,9 @@
     ...
   }: let
     inherit (lib) mkIf;
-    cfg = config.terminal.shell.nushell;
+    cfg = config.terminal.nushell;
   in {
-    options.terminal.shell.nushell.enable = self.lib.mkProgramEnableOption config.terminal.shell "nushell";
+    options.terminal.nushell.enable = lib.mkEnableOption "nushell" // {default = config.terminal.enable;};
 
     config = mkIf cfg.enable {
       programs.nushell = {

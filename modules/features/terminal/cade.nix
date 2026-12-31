@@ -36,7 +36,7 @@ in {
   }: let
     cade = cadeFor pkgs;
   in {
-    config = lib.mkIf (config.terminal.shell.enable && !config.platform.isNixOS) {
+    config = lib.mkIf (config.terminal.enable && !config.platform.isNixOS) {
       home.packages = [cade];
       programs.zsh.initContent = ''eval "$(${lib.getExe cade} hook zsh)"'';
       programs.nushell.extraConfig = lib.mkAfter "source ${nushellHook pkgs inputs.cade.lib.shellSnippets.nushell}";

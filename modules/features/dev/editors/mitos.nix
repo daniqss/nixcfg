@@ -16,6 +16,11 @@
     options.dev.editors.mitos.enable = mkEnableOption "enable mitos editor";
 
     config = mkIf cfg.enable {
+      home.sessionVariables = {
+        EDITOR = "ms";
+        VISUAL = "ms";
+      };
+
       home.packages = [
         inputs.mitos.packages.${pkgs.stdenv.hostPlatform.system}.default
       ];

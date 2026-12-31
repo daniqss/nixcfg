@@ -1,13 +1,15 @@
-_: {
+{inputs, ...}: {
   flake.modules.homeManager.default = {
     pkgs,
     lib,
     config,
     ...
-  }: {
-    services.hypridle = lib.mkIf config.graphical.desktops.hyprland.enable {
+  }: let
+    hyprlandPkgs = inputs.nixpkgs-hyprland.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+  in {
+    services.hypridle = lib.mkIf config.graphical.enable {
       enable = true;
-      package = pkgs.hypridle;
+      package = hyprlandPkgs.hypridle;
 
       settings = {
         general = {

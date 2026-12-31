@@ -8,9 +8,8 @@ _: {
       hollowknight.enable = true;
       minecraft.instances.ferreiros.enable = true;
     };
-    emulators.font.size = 12;
 
-    desktops = {
+    hyprland = {
       monitors = [
         {
           name = "DP-2";
@@ -41,4 +40,6 @@ _: {
   };
   dev.enable = true;
   terminal.enable = true;
+
+  programs.ghostty.settings.font-size = 12;
 }

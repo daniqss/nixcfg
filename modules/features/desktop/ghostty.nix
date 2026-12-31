@@ -1,23 +1,17 @@
-{self, ...}: {
+_: {
   flake.modules.homeManager.default = {
     lib,
     config,
     ...
-  }: let
-    cfg = config.graphical.emulators;
-  in {
-    options.graphical.emulators.ghostty = {
-      enable = self.lib.mkProgramEnableOption cfg "ghostty";
+  }: {
+    options.graphical.ghostty.enable = lib.mkEnableOption "ghostty" // {default = config.graphical.enable;};
 
-      # used by xdg-terminal-exec when ghostty is the default emulator
-      desktopId = lib.mkOption {
-        type = lib.types.str;
-        default = "com.mitchellh.ghostty.desktop";
-        description = "desktop entry id of ghostty";
+    config = lib.mkIf config.graphical.ghostty.enable {
+      xdg.terminal-exec = {
+        enable = true;
+        settings.default = ["com.mitchellh.ghostty.desktop"];
       };
-    };
 
-    config = lib.mkIf cfg.ghostty.enable {
       programs.ghostty = {
         enable = true;
         enableZshIntegration = true;
@@ -60,8 +54,8 @@
             "ctrl+enter=unbind"
           ];
 
-          font-family = cfg.font.family;
-          font-size = cfg.font.size;
+          font-family = "CaskaydiaCove Nerd Font Mono";
+          font-size = lib.mkDefault 13;
           font-thicken = true;
           bold-is-bright = false;
           adjust-box-thickness = 1;
