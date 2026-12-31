@@ -53,7 +53,10 @@
               admin = mkOption {
                 type = types.bool;
                 default = false;
-                description = "whether the user administers the host, gets wheel and the personal services (syncthing, ssh keys...)";
+                description = ''
+                  whether the user owns the host and runs the personal services (syncthing, ssh keys, gpg signing...).
+                  every user gets wheel
+                '';
               };
 
               profile = mkOption {

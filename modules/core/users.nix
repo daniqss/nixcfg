@@ -32,7 +32,7 @@
         type = types.str;
         readOnly = true;
         default = lib.head admins;
-        description = "the user administering the host";
+        description = "the user owning the host, runs the personal services (syncthing, ssh keys, gpg signing...)";
       };
     };
 
@@ -46,10 +46,10 @@
 
       users.users =
         cfg.users
-        |> lib.mapAttrs (name: user: {
+        |> lib.mapAttrs (name: _user: {
           isNormalUser = true;
           description = lib.mkDefault name;
-          extraGroups = lib.optional user.admin "wheel";
+          extraGroups = ["wheel"];
         });
 
       home-manager = {
