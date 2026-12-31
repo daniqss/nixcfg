@@ -61,6 +61,9 @@
 
     nix.optimise.automatic = true;
 
+    # not a test bed, it keeps the stock activation scripts
+    common.nixos-core.enable = false;
+
     system.stateVersion = config.system.nixos.release;
   };
 }
