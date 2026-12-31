@@ -1,11 +1,15 @@
 # inshellah, nushell completions for external commands scraped from manpages and --help
 {inputs, ...}: {
   flake.modules.nixos.default = {
+    pkgs,
     config,
     lib,
     ...
   }: {
     imports = [inputs.inshellah.nixosModules.default];
+
+    # the flake package, built against its own nixpkgs pin, so it hits cache.manic.systems
+    programs.inshellah.package = inputs.inshellah.packages.${pkgs.stdenv.hostPlatform.system}.default;
 
     # indexes system packages at build time and autoloads the completer
     programs.inshellah.enable = lib.mkDefault config.programs.nushell.enable;
@@ -17,8 +21,7 @@
     config,
     ...
   }: let
-    # same derivation the nixos module builds
-    inshellah = pkgs.callPackage "${inputs.inshellah}/nix/package.nix" {};
+    inshellah = inputs.inshellah.packages.${pkgs.stdenv.hostPlatform.system}.default;
   in {
     config = lib.mkIf config.terminal.shell.nushell.enable {
       # the system index misses home-manager packages, index them into the user cache,

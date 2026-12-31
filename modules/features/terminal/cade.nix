@@ -1,10 +1,12 @@
 # cade, layered per directory environments from `.cade` files, replacing direnv
 {inputs, ...}: let
-  # same derivation the nixos module builds, so on nixos it is only built once
-  cadeFor = pkgs: pkgs.callPackage "${inputs.cade}/nix/package.nix" {};
+  # the flake package, built against its own nixpkgs pin, so it hits cache.manic.systems
+  cadeFor = pkgs: inputs.cade.packages.${pkgs.stdenv.hostPlatform.system}.default;
 in {
-  flake.modules.nixos.default = {
+  flake.modules.nixos.default = {pkgs, ...}: {
     imports = [inputs.cade.nixosModules.default];
+
+    programs.cade.package = cadeFor pkgs;
 
     # installs cade and hooks it into bash and zsh, nushell is hooked from home-manager.
     # its config lives in home-manager too, generating one here would pass `--config`
