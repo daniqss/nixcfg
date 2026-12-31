@@ -21,7 +21,7 @@ _: {
         alsa.enable = true;
       };
 
-      users.users = config.nixcfg.users |> lib.mapAttrs (_: _: {extraGroups = ["adbusers" "input"];});
+      users.users = config.host.users |> lib.mapAttrs (_: _: {extraGroups = ["adbusers" "input"];});
       environment.systemPackages = with pkgs; [
         pulseaudio
         distrobox

@@ -5,29 +5,27 @@
     ...
   }: let
     inherit (lib) mkOption types;
-    cfg = config.nixcfg;
+    cfg = config.host;
 
     admins = cfg.users |> lib.filterAttrs (_: user: user.admin) |> lib.attrNames;
   in {
-    options.nixcfg = {
+    options.host = {
       users = mkOption {
         default = {};
-        description = "users of this host, home-manager imports `flake.modules.homeManager.default` and `.<name>` for each";
-        type = types.attrsOf (types.submodule {
+        description = "users of this host, set from the flake level hosts.<name>.users";
+        type = types.attrsOf (types.submodule ({name, ...}: {
           options = {
             admin = mkOption {
               type = types.bool;
               default = false;
-              description = "whether the user administers the host, gets wheel and the personal services (syncthing, ssh keys...)";
             };
 
-            homeModules = mkOption {
-              type = types.listOf types.deferredModule;
-              default = [];
-              description = "extra home-manager modules for this user on this host";
+            profile = mkOption {
+              type = types.str;
+              default = name;
             };
           };
-        });
+        }));
       };
 
       admin = mkOption {
@@ -42,7 +40,7 @@
       assertions = [
         {
           assertion = lib.length admins == 1;
-          message = "nixcfg.users needs exactly one admin, got: ${toString admins}";
+          message = "host.users needs exactly one admin, got: ${toString admins}";
         }
       ];
 
@@ -57,16 +55,14 @@
       home-manager = {
         users =
           cfg.users
-          |> lib.mapAttrs (name: user: {
-            imports = user.homeModules ++ [self.modules.homeManager.default self.modules.homeManager.${name}];
+          |> lib.mapAttrs (_: user: {
+            imports = [
+              self.modules.homeManager.default
+              (self.modules.homeManager.${user.profile} or {})
+            ];
           });
 
-        sharedModules = [
-          {
-            platform.isNixOS = true;
-            host.isLaptop = lib.mkDefault config.host.isLaptop;
-          }
-        ];
+        sharedModules = [{platform.isNixOS = true;}];
       };
     };
   };

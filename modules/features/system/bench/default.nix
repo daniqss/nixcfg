@@ -22,7 +22,7 @@ _: {
       boot.kernel.sysctl."kernel.perf_event_paranoid" = 1;
 
       # rapl energy counters are root only by default (CVE-2020-8694), open them to the bench group
-      users.groups.bench.members = [config.nixcfg.admin];
+      users.groups.bench.members = [config.host.admin];
       services.udev.extraRules = ''
         ACTION=="add", SUBSYSTEM=="powercap", KERNEL=="intel-rapl:*", RUN+="${pkgs.coreutils}/bin/chgrp bench /sys%p/energy_uj", RUN+="${pkgs.coreutils}/bin/chmod g+r /sys%p/energy_uj"
       '';

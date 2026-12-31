@@ -4,14 +4,14 @@ _: {
     lib,
     ...
   }: let
-    home = config.users.users.${config.nixcfg.admin}.home;
+    home = config.users.users.${config.host.admin}.home;
   in {
     options.common.syncthing.enable = lib.mkEnableOption "enable Syncthing";
 
     config = lib.mkIf config.common.syncthing.enable {
       services.syncthing = {
         enable = true;
-        user = config.nixcfg.admin;
+        user = config.host.admin;
         dataDir = home;
         configDir = "${home}/.config/syncthing";
         overrideDevices = true;

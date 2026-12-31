@@ -5,7 +5,7 @@ _: {
     config,
     ...
   }: let
-    inherit (config.nixcfg) flakeDir;
+    inherit (config.host) flakeDir;
   in {
     terminal.rex.enable = lib.mkDefault true;
 

@@ -8,7 +8,7 @@
     inherit (pkgs.stdenv.hostPlatform) system;
     hyprland = inputs.hyprland.packages.${system};
     hyprlandPkgs = inputs.nixpkgs-hyprland.legacyPackages.${system};
-    users = config.nixcfg.users |> lib.attrNames |> map (name: config.home-manager.users.${name});
+    users = config.host.users |> lib.attrNames |> map (name: config.home-manager.users.${name});
   in {
     config = lib.mkIf (lib.any (user: user.graphical.enable) users) {
       environment.variables.NIXOS_OZONE_WL = "1";

@@ -5,7 +5,7 @@ _: {
     pkgs,
     ...
   }: let
-    users = config.nixcfg.users |> lib.mapAttrs (name: _: config.home-manager.users.${name}.terminal);
+    users = config.host.users |> lib.mapAttrs (name: _: config.home-manager.users.${name}.terminal);
     zsh = users |> lib.filterAttrs (_: terminal: terminal.zsh.enable);
     nushell = users |> lib.filterAttrs (_: terminal: terminal.nushell.enable);
   in {

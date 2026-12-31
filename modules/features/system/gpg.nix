@@ -12,7 +12,7 @@ _: {
     options.common.gpg.enable = lib.mkEnableOption "enable gpg agent with ssh support";
 
     config = lib.mkIf config.common.gpg.enable {
-      home-manager.users.${config.nixcfg.admin}.terminal.git.signing.enable = true;
+      home-manager.users.${config.host.admin}.terminal.git.signing.enable = true;
 
       programs.gnupg = {
         agent = {

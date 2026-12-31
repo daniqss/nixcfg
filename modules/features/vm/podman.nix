@@ -12,7 +12,7 @@ _: {
         dockerCompat = true;
       };
 
-      users.users.${config.nixcfg.admin}.extraGroups = ["podman"];
+      users.users.${config.host.admin}.extraGroups = ["podman"];
     };
   };
 }

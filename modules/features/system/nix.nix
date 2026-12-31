@@ -19,7 +19,7 @@ in {
       settings =
         settings
         // {
-          trusted-users = ["root" "@wheel" config.nixcfg.admin];
+          trusted-users = ["root" "@wheel" config.host.admin];
         };
     };
 
@@ -29,7 +29,7 @@ in {
       enable = true;
       clean.enable = true;
       clean.extraArgs = "--keep-since 25d --keep 10";
-      flake = config.home-manager.users.${config.nixcfg.admin}.nixcfg.flakeDir;
+      flake = config.host.flakeDir;
     };
   };
 
@@ -53,7 +53,7 @@ in {
       home.packages = [pkgs.nh];
 
       home.sessionVariables = {
-        NH_FLAKE = config.nixcfg.flakeDir;
+        NH_FLAKE = config.host.flakeDir;
       };
     };
   };

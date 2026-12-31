@@ -39,7 +39,7 @@ _: {
         };
       };
 
-      users.users.${config.nixcfg.admin}.openssh.authorizedKeys.keys = cfg.authorizedKeys;
+      users.users.${config.host.admin}.openssh.authorizedKeys.keys = cfg.authorizedKeys;
     };
   };
 }

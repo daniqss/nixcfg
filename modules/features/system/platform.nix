@@ -1,9 +1,5 @@
 _: {
-  flake.modules.homeManager.default = {
-    lib,
-    config,
-    ...
-  }: {
+  flake.modules.homeManager.default = {lib, ...}: {
     options = {
       platform = {
         isNixOS = lib.mkOption {
@@ -18,14 +14,8 @@ _: {
         autoCloneFlake = lib.mkOption {
           type = lib.types.bool;
           default = true;
-          description = "clone the nixcfg repo into nixcfg.flakeDir during activation if missing";
+          description = "clone the nixcfg repo into host.flakeDir during activation if missing";
         };
-      };
-
-      nixcfg.flakeDir = lib.mkOption {
-        type = lib.types.str;
-        default = "${config.home.homeDirectory}/nixcfg";
-        description = "where this repo is cloned, out of store symlinks point into it";
       };
     };
   };

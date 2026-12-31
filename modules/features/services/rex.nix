@@ -24,7 +24,7 @@
       url = mkOption {
         type = types.str;
         readOnly = true;
-        default = "https://${config.nixcfg.admin}@${config.server.caddy.domain}:${toString serve.httpsPort}";
+        default = "https://${config.host.admin}@${config.server.caddy.domain}:${toString serve.httpsPort}";
         description = "address the clients reach the admin's rex server at";
       };
     };
@@ -41,7 +41,7 @@
         enable = true;
         # starts on the first connection instead of at boot
         socketActivation = true;
-        accounts.${config.nixcfg.admin}.principals = cfg.principals;
+        accounts.${config.host.admin}.principals = cfg.principals;
         tailscaleServe.enable = true;
       };
     };
