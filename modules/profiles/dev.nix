@@ -21,6 +21,11 @@ _: {
 
         agents.claude.enable = lib.mkDefault true;
       };
+
+      home.sessionVariables = {
+        EDITOR = lib.mkDefault "ms";
+        VISUAL = lib.mkDefault config.home.sessionVariables.EDITOR;
+      };
     };
   };
 }

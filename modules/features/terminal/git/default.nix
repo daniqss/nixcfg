@@ -174,6 +174,7 @@ _: {
             diff.submodule = "log";
             diff.wsErrorHighlight = "all";
             url = forgeGitUrls;
+            core.editor = mkIf (config.home.sessionVariables ? EDITOR) config.home.sessionVariables.EDITOR;
           }
           // mkGitIdentity {
             inherit (cfg) name email;
