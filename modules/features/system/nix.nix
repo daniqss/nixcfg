@@ -37,12 +37,6 @@ in {
       clean.extraArgs = "--keep-since 25d --keep 10";
       flake = config.home-manager.users.${config.nixcfg.admin}.nixcfg.flakeDir;
     };
-
-    programs.direnv = {
-      enable = true;
-      silent = true;
-      nix-direnv.enable = true;
-    };
   };
 
   flake.modules.homeManager.default = {
@@ -60,13 +54,6 @@ in {
         package = pkgs.nix;
         nixPath = ["nixpkgs=${inputs.nixpkgs}"];
         inherit settings;
-      };
-
-      programs.direnv = {
-        enable = true;
-        silent = true;
-        enableZshIntegration = true;
-        nix-direnv.enable = true;
       };
 
       home.packages = [pkgs.nh];

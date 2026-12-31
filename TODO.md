@@ -11,8 +11,8 @@
 ## getting maniaced
 - [ ] use tack, with different groups of inputs, core, infra, editors, desktops, misc
 - [ ] use hyprland main from flake, to get, for example, more border control
-- [ ] use cade instead of direnv
-- [ ] switch to nushell with https://github.com/manic-systems/inshellah
+- [x] use cade instead of direnv
+- [x] switch to nushell with https://github.com/manic-systems/inshellah
 
 ## templates
 - update rust one, with various templates

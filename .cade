@@ -1,0 +1,3 @@
+load flake
+# inputs are locked by tack, not in a flake.lock
+watch .tack/pins.lock.json

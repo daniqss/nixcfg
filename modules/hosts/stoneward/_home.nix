@@ -1,4 +1,4 @@
-{pkgs, ...}: {
+_: {
   graphical = {
     enable = true;
     dictation.enable = true;
@@ -40,8 +40,5 @@
     };
   };
   dev.enable = true;
-  terminal = {
-    enable = true;
-    shell.default = pkgs.zsh;
-  };
+  terminal.enable = true;
 }

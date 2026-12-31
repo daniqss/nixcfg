@@ -7,12 +7,6 @@
   }: let
     inherit (lib) mkIf;
     cfg = config.terminal.shell.nushell;
-
-    # direnv is home-manager managed on a foreign distro, and system wide on NixOS
-    direnv =
-      if config.programs.direnv.enable
-      then lib.getExe config.programs.direnv.package
-      else "direnv";
   in {
     options.terminal.shell.nushell.enable = self.lib.mkProgramEnableOption config.terminal.shell "nushell";
 
@@ -21,6 +15,10 @@
         inherit (cfg) enable;
 
         package = pkgs.nushell;
+
+        # as the login shell nothing sources /etc/profile or hm-session-vars.sh before it,
+        # so env.nu loads the nixos environment and home.sessionVariables itself
+        loadSessionVariables = true;
 
         shellAliases = let
           eza = "${pkgs.eza}/bin/eza --icons auto";
@@ -73,16 +71,15 @@
         # shell config, same split as above
         extraConfig = ''
           $env.NU_CODIUM_BIN = "${lib.getExe' pkgs.vscodium "codium"}"
-          $env.NU_DIRENV_BIN = "${direnv}"
 
           ${builtins.readFile ./config.nu}
-          ${builtins.readFile ./direnv.nu}
         '';
       };
 
       programs.eza.enableNushellIntegration = true;
       programs.lazygit.enableNushellIntegration = true;
-      programs.carapace.enableNushellIntegration = true;
+      # inshellah owns the external completer, carapace would set it again
+      programs.carapace.enableNushellIntegration = false;
     };
   };
 }

@@ -63,8 +63,7 @@ _: {
 
             bradlc.vscode-tailwindcss
 
-            # envs
-            mkhl.direnv
+            # no mkhl.direnv, cade replaces direnv. launched from a shell, codium inherits its env
           ]
           ++ pkgs.vscode-utils.extensionsFromVscodeMarketplace [
             # nixpkgs hash for astro-vscode is outdated, override with the current one
