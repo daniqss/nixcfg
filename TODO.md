@@ -9,10 +9,16 @@
 - [x] steam with protontricks and proton-ge-bin
 
 ## getting maniaced
-- [ ] use tack, with different groups of inputs, core, infra, editors, desktops, misc
+- [x] use tack, with different groups of inputs, core, infra, terminal, editors, desktop, misc
 - [ ] use hyprland main from flake, to get, for example, more border control
 - [x] use cade instead of direnv
 - [x] switch to nushell with https://github.com/manic-systems/inshellah
+- [x] ncro in front of every binary cache
+- [x] nixos-core for activation, xdg-utils.nu on desktops
+- [x] rom for nix build/run/develop/shell, nib as nix lsp
+- [ ] ncro mesh between hosts over tailscale
+- [ ] pin nixos-core to a tag once there is one newer than v1.0.1
+- [ ] try circus (manic nix ci) on bondsmith with forgejo, plus an x86 agent on stoneward
 
 ## templates
 - [x] update rust one, with various templates
