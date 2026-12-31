@@ -24,7 +24,7 @@
     flakeDir = mkOption {
       type = types.nullOr types.str;
       default = null;
-      description = "where this repo is cloned, null uses ~/nixcfg of the admin";
+      description = "where this repo is cloned, null uses ~/nixcfg of the owner";
     };
 
     module = mkOption {
@@ -50,7 +50,7 @@
         users = mkOption {
           type = types.attrsOf (types.submodule ({name, ...}: {
             options = {
-              admin = mkOption {
+              owner = mkOption {
                 type = types.bool;
                 default = false;
                 description = ''
@@ -112,7 +112,7 @@ in {
               {
                 nixpkgs.hostPlatform = host.system;
 
-                host.users = host.users |> lib.mapAttrs (_: user: {inherit (user) admin profile;});
+                host.users = host.users |> lib.mapAttrs (_: user: {inherit (user) owner profile;});
 
                 home-manager.users =
                   host.users

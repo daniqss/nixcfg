@@ -5,7 +5,7 @@ _: {
     isLaptop = true;
 
     users = {
-      daniqss.admin = true;
+      daniqss.owner = true;
       romina = {};
     };
   };

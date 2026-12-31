@@ -23,7 +23,7 @@ in {
     imports = [shared];
 
     networking.hostName = config.host.name;
-    host.flakeDir = lib.mkDefault "${config.users.users.${config.host.admin}.home}/nixcfg";
+    host.flakeDir = lib.mkDefault "${config.users.users.${config.host.owner}.home}/nixcfg";
 
     home-manager.sharedModules = [
       {host = {inherit (config.host) name isLaptop flakeDir;};}

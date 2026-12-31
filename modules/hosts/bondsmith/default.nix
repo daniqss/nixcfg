@@ -2,7 +2,7 @@
 {inputs, ...}: {
   hosts.bondsmith = {
     system = "aarch64-linux";
-    users.daniqss.admin = true;
+    users.daniqss.owner = true;
 
     module = {
       imports = with inputs.nixos-raspberrypi; [

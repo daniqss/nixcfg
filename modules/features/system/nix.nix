@@ -19,7 +19,7 @@ in {
       settings =
         settings
         // {
-          trusted-users = ["root" "@wheel" config.host.admin];
+          trusted-users = ["root" "@wheel" config.host.owner];
         };
     };
 

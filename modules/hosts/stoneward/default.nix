@@ -2,6 +2,6 @@
 _: {
   hosts.stoneward = {
     system = "x86_64-linux";
-    users.daniqss.admin = true;
+    users.daniqss.owner = true;
   };
 }

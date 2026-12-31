@@ -24,7 +24,7 @@ _: {
       authorizedKeys = lib.mkOption {
         type = lib.types.listOf lib.types.str;
         default = [];
-        description = "public keys allowed to log in as the admin user";
+        description = "public keys allowed to log in as the owner";
       };
     };
 
@@ -39,7 +39,7 @@ _: {
         };
       };
 
-      users.users.${config.host.admin}.openssh.authorizedKeys.keys = cfg.authorizedKeys;
+      users.users.${config.host.owner}.openssh.authorizedKeys.keys = cfg.authorizedKeys;
     };
   };
 }

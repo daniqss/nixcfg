@@ -7,7 +7,7 @@
     inherit (lib) mkOption types;
     cfg = config.host;
 
-    admins = cfg.users |> lib.filterAttrs (_: user: user.admin) |> lib.attrNames;
+    owners = cfg.users |> lib.filterAttrs (_: user: user.owner) |> lib.attrNames;
   in {
     options.host = {
       users = mkOption {
@@ -15,7 +15,7 @@
         description = "users of this host, set from the flake level hosts.<name>.users";
         type = types.attrsOf (types.submodule ({name, ...}: {
           options = {
-            admin = mkOption {
+            owner = mkOption {
               type = types.bool;
               default = false;
             };
@@ -28,10 +28,10 @@
         }));
       };
 
-      admin = mkOption {
+      owner = mkOption {
         type = types.str;
         readOnly = true;
-        default = lib.head admins;
+        default = lib.head owners;
         description = "the user owning the host, runs the personal services (syncthing, ssh keys, gpg signing...)";
       };
     };
@@ -39,14 +39,14 @@
     config = {
       assertions = [
         {
-          assertion = lib.length admins == 1;
-          message = "host.users needs exactly one admin, got: ${toString admins}";
+          assertion = lib.length owners == 1;
+          message = "host.users needs exactly one owner, got: ${toString owners}";
         }
       ];
 
       users.users =
         cfg.users
-        |> lib.mapAttrs (name: _user: {
+        |> lib.mapAttrs (name: _: {
           isNormalUser = true;
           description = lib.mkDefault name;
           extraGroups = ["wheel"];

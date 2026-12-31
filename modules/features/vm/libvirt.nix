@@ -16,7 +16,7 @@ _: {
       programs.virt-manager.enable = true;
       environment.systemPackages = [pkgs.virtiofsd];
 
-      users.users.${config.host.admin}.extraGroups = ["libvirtd" "kvm" "input"];
+      users.users.${config.host.owner}.extraGroups = ["libvirtd" "kvm" "input"];
     };
   };
 }

@@ -24,7 +24,7 @@ _: {
         };
       };
 
-      users.extraGroups.vboxusers.members = [config.host.admin];
+      users.extraGroups.vboxusers.members = [config.host.owner];
     };
   };
 }
